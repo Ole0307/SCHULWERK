@@ -1,0 +1,240 @@
+{
+  "source": "/Users/ole/schulwerk-b/SCHULWERK/Features/Overview/HolidaysView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Keine offiziellen Termine werden automatisch geladen.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 45
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ferientag hinzufügen",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 41
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ferien- und Feiertagstermine unterscheiden sich je nach Bundesland und Schuljahr. Trage sie deshalb selbst ein – SCHULWERK erfindet keine offiziellen Daten. Berufsschultage, Anwesenheit und Schulwochen berücksichtigen deine Einträge automatisch.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 58
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nächste Ferien",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 99
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld %@",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 262
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bearbeiten",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 276
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 280
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ferientag löschen?",
+        "location": {
+          "startingColumn": 13,
+          "startingLine": 447
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Tage",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 418
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ferientag hinzufügen",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 347
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ferientag bearbeiten",
+        "location": {
+          "startingColumn": 65,
+          "startingLine": 347
+        }
+      },
+      {
+        "comment": "",
+        "key": "Schließen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 350
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bezeichnung",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 356
+        }
+      },
+      {
+        "comment": "",
+        "key": "z. B. Herbstferien",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 359
+        }
+      },
+      {
+        "comment": "",
+        "key": "Art",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 369
+        }
+      },
+      {
+        "comment": "",
+        "key": "Art",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 372
+        }
+      },
+      {
+        "comment": "",
+        "key": "Beginn",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 381
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 384
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ende",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 388
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 391
+        }
+      },
+      {
+        "comment": "",
+        "key": "Notiz",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 397
+        }
+      },
+      {
+        "comment": "",
+        "key": "Optional",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 400
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 427
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 434
+        }
+      },
+      {
+        "comment": "",
+        "key": "Hinzufügen",
+        "location": {
+          "startingColumn": 41,
+          "startingLine": 437
+        }
+      },
+      {
+        "comment": "",
+        "key": "Speichern",
+        "location": {
+          "startingColumn": 57,
+          "startingLine": 437
+        }
+      },
+      {
+        "comment": "",
+        "key": "„%@“ löschen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 451
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 456
+        }
+      },
+      {
+        "comment": "",
+        "key": "Der Zeitraum wird aus Kalender und Schulwochen entfernt.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 458
+        }
+      }
+    ]
+  },
+  "version": 1
+}

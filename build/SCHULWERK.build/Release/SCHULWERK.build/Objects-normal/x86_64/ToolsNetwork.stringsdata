@@ -1,0 +1,176 @@
+{
+  "source": "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/ToolsNetwork.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Netzadresse / Präfix",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 42
+        }
+      },
+      {
+        "comment": "",
+        "key": "Präfix muss größer als /%lld sein.",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 100
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Subnetze · je %llu Hosts",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 96
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neues Präfix: /%lld",
+        "location": {
+          "startingColumn": 33,
+          "startingLine": 92
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 110
+        }
+      },
+      {
+        "comment": "",
+        "key": "BC %@",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 118
+        }
+      },
+      {
+        "comment": "",
+        "key": "%llu Hosts",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 121
+        }
+      },
+      {
+        "comment": "",
+        "key": "Positive Zahl eingeben",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 154
+        }
+      },
+      {
+        "comment": "",
+        "key": "/%lld",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 145
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Einträge",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 253
+        }
+      },
+      {
+        "comment": "",
+        "key": "Port, Dienst oder Protokoll suchen",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 249
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 266
+        }
+      },
+      {
+        "comment": "",
+        "key": "Modell",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 306
+        }
+      },
+      {
+        "comment": "",
+        "key": "OSI-Modell",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 307
+        }
+      },
+      {
+        "comment": "",
+        "key": "TCP/IP-Modell",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 308
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 334
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 353
+        }
+      },
+      {
+        "comment": "",
+        "key": "OSI-Schichten 7–5",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 376
+        }
+      },
+      {
+        "comment": "",
+        "key": "Anwendung, Darstellung, Sitzung → TCP/IP-Anwendungsschicht",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 377
+        }
+      },
+      {
+        "comment": "",
+        "key": "OSI-Schichten 4–1",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 379
+        }
+      },
+      {
+        "comment": "",
+        "key": "Transport, Vermittlung, Sicherung, Bitübertragung → Transport, Internet, Netzzugang",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 380
+        }
+      }
+    ]
+  },
+  "version": 1
+}

@@ -1,0 +1,536 @@
+{
+  "source": "/Users/ole/schulwerk-b/SCHULWERK/Features/Overview/DashboardView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Mitteilung löschen?",
+        "location": {
+          "startingColumn": 13,
+          "startingLine": 114
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dashboard-Widgets anpassen",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 76
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aufgabe",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 50
+        }
+      },
+      {
+        "comment": "",
+        "key": "Schnelleingabe",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 57
+        }
+      },
+      {
+        "comment": "",
+        "key": "Notiz",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 64
+        }
+      },
+      {
+        "comment": "",
+        "key": "Widgets anpassen",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 73
+        }
+      },
+      {
+        "comment": "",
+        "key": "„%@“ löschen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 121
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 127
+        }
+      },
+      {
+        "comment": "",
+        "key": "Diese Aktion kann nicht rückgängig gemacht werden.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 129
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ausbildungsfortschritt %lld Prozent",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 271
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ausbildung",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 263
+        }
+      },
+      {
+        "comment": "",
+        "key": "noch %lld Tage",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 266
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld %%",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 258
+        }
+      },
+      {
+        "comment": "",
+        "key": "Optionen für %@",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 336
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ausblenden",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 320
+        }
+      },
+      {
+        "comment": "",
+        "key": "Widgets anpassen …",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 323
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 365
+        }
+      },
+      {
+        "comment": "",
+        "key": "Keine Stunden eingetragen",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 383
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Stunden · %@",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 387
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nächster Berufsschultag: %@",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 423
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nächste Stunde",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 431
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ · %@",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 434
+        }
+      },
+      {
+        "comment": "",
+        "key": "Keine Schultage konfiguriert.",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 446
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kein Unterricht eingetragen.",
+        "location": {
+          "startingColumn": 73,
+          "startingLine": 446
+        }
+      },
+      {
+        "comment": "",
+        "key": "Stundenplan öffnen",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 482
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ · %@",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 516
+        }
+      },
+      {
+        "comment": "",
+        "key": "Alle Prüfungen",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 530
+        }
+      },
+      {
+        "comment": "",
+        "key": "Als erledigt markieren",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 564
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ als erledigt markieren",
+        "location": {
+          "startingColumn": 49,
+          "startingLine": 565
+        }
+      },
+      {
+        "comment": "",
+        "key": "Hohe Priorität",
+        "location": {
+          "startingColumn": 43,
+          "startingLine": 580
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld offen",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 586
+        }
+      },
+      {
+        "comment": "",
+        "key": "Alle Aufgaben",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 590
+        }
+      },
+      {
+        "comment": "",
+        "key": "Halbjahresdurchschnitt",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 614
+        }
+      },
+      {
+        "comment": "",
+        "key": "Verbesserung",
+        "location": {
+          "startingColumn": 57,
+          "startingLine": 623
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rückgang",
+        "location": {
+          "startingColumn": 91,
+          "startingLine": 623
+        }
+      },
+      {
+        "comment": "",
+        "key": "stabil",
+        "location": {
+          "startingColumn": 105,
+          "startingLine": 623
+        }
+      },
+      {
+        "comment": "",
+        "key": "Notenübersicht",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 648
+        }
+      },
+      {
+        "comment": "",
+        "key": "Karteikartenfortschritt",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 682
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld %%",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 686
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lernplaner",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 694
+        }
+      },
+      {
+        "comment": "",
+        "key": "Karteikarten",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 698
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bearbeiten",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 799
+        }
+      },
+      {
+        "comment": "",
+        "key": "Anpinnen",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 803
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 809
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mitteilung",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 819
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fertig",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 917
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dashboard-Widgets",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 910
+        }
+      },
+      {
+        "comment": "",
+        "key": "Sichtbarkeit festlegen und Reihenfolge ändern.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 912
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 942
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ anzeigen",
+        "location": {
+          "startingColumn": 53,
+          "startingLine": 946
+        }
+      },
+      {
+        "comment": "",
+        "key": "Sichtbar",
+        "location": {
+          "startingColumn": 57,
+          "startingLine": 937
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ausgeblendet",
+        "location": {
+          "startingColumn": 70,
+          "startingLine": 937
+        }
+      },
+      {
+        "comment": "",
+        "key": "Die Reihenfolge gilt für die Anordnung im Dashboard.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 974
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld sichtbar",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 999
+        }
+      },
+      {
+        "comment": "",
+        "key": "Alle einblenden",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 984
+        }
+      },
+      {
+        "comment": "",
+        "key": "Zurücksetzen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 993
+        }
+      },
+      {
+        "comment": "",
+        "key": "Oben anpinnen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 1109
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neue Mitteilung",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 1080
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mitteilung bearbeiten",
+        "location": {
+          "startingColumn": 58,
+          "startingLine": 1080
+        }
+      },
+      {
+        "comment": "",
+        "key": "Schließen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 1083
+        }
+      },
+      {
+        "comment": "",
+        "key": "Titel",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1089
+        }
+      },
+      {
+        "comment": "",
+        "key": "z. B. Prüfungstermin verschoben",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 1090
+        }
+      },
+      {
+        "comment": "",
+        "key": "Inhalt",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1099
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1117
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 1126
+        }
+      },
+      {
+        "comment": "",
+        "key": "Speichern",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 1129
+        }
+      }
+    ]
+  },
+  "version": 1
+}

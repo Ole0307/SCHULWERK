@@ -1,0 +1,232 @@
+{
+  "source": "/Users/ole/schulwerk-b/SCHULWERK/App/QuickEntry.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "z. B. Mathe Hausaufgaben bis Freitag",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 220
+        }
+      },
+      {
+        "comment": "",
+        "key": "⌥⌘N",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 204
+        }
+      },
+      {
+        "comment": "",
+        "key": "Schnelleingabe",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 200
+        }
+      },
+      {
+        "comment": "",
+        "key": "Erkennt Datum, Fach und Priorität automatisch.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 253
+        }
+      },
+      {
+        "comment": "",
+        "key": "↩ zum Speichern",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 271
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 275
+        }
+      },
+      {
+        "comment": "",
+        "key": "Anlegen",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 278
+        }
+      },
+      {
+        "comment": "",
+        "key": "Titel",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 320
+        }
+      },
+      {
+        "comment": "",
+        "key": "Titel",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 324
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fach",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 333
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fach",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 337
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kein Fach",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 338
+        }
+      },
+      {
+        "comment": "",
+        "key": "Datum",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 350
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mit Datum",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 354
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 357
+        }
+      },
+      {
+        "comment": "",
+        "key": "Priorität",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 365
+        }
+      },
+      {
+        "comment": "",
+        "key": "Priorität",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 369
+        }
+      },
+      {
+        "comment": "",
+        "key": "Details",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 383
+        }
+      },
+      {
+        "comment": "",
+        "key": "Optional",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 388
+        }
+      },
+      {
+        "comment": "",
+        "key": "SCHULWERK",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 458
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nächster Berufsschultag",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 473
+        }
+      },
+      {
+        "comment": "",
+        "key": "Keine Schultage konfiguriert",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 494
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Stunden · ab %@ · %@",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 484
+        }
+      },
+      {
+        "comment": "",
+        "key": "Keine Stunden eingetragen",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 489
+        }
+      },
+      {
+        "comment": "",
+        "key": "Offene Aufgaben",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 504
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 508
+        }
+      },
+      {
+        "comment": "",
+        "key": "Öffnen",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 537
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neu",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 545
+        }
+      }
+    ]
+  },
+  "version": 1
+}

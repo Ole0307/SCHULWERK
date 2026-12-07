@@ -1,0 +1,136 @@
+{
+  "source": "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/TeachersView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Neue Lehrkraft",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 36
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lehrkräfte durchsuchen",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 68
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Fächer · %lld Stunden",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 133
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lehrkraft löschen?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 231
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lehrkraft löschen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 232
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 233
+        }
+      },
+      {
+        "comment": "",
+        "key": "„%@“ wird entfernt. Unterrichtsstunden und Fächer bleiben erhalten, verlieren aber die Zuordnung zu dieser Lehrkraft.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 235
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Fächer · %lld Stunden pro Woche",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 251
+        }
+      },
+      {
+        "comment": "",
+        "key": "Speichern",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 259
+        }
+      },
+      {
+        "comment": "",
+        "key": "E-Mail schreiben",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 325
+        }
+      },
+      {
+        "comment": "",
+        "key": "Persönliche Notizen",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 331
+        }
+      },
+      {
+        "comment": "",
+        "key": "Im aktuellen Stundenplan sind dieser Lehrkraft keine Stunden zugeordnet.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 353
+        }
+      },
+      {
+        "comment": "",
+        "key": "Es sind noch keine Fächer angelegt.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 401
+        }
+      },
+      {
+        "comment": "",
+        "key": "Die Zuordnung wird beim Speichern auch im Fach hinterlegt.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 411
+        }
+      },
+      {
+        "comment": "",
+        "key": "Unterrichtsstunden und Fächer bleiben erhalten und werden von der Lehrkraft gelöst.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 460
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lehrkraft löschen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 464
+        }
+      }
+    ]
+  },
+  "version": 1
+}

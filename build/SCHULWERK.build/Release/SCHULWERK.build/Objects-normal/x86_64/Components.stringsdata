@@ -1,0 +1,16 @@
+{
+  "source": "/Users/ole/schulwerk-b/SCHULWERK/Design/Components.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 294
+        }
+      }
+    ]
+  },
+  "version": 1
+}

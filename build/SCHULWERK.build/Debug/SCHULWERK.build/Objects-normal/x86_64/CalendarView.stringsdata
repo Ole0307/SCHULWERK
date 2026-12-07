@@ -1,0 +1,320 @@
+{
+  "source": "/Users/ole/schulwerk-b/SCHULWERK/Features/Overview/CalendarView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Ansicht",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 68
+        }
+      },
+      {
+        "comment": "",
+        "key": "Heute",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 81
+        }
+      },
+      {
+        "comment": "",
+        "key": "Termin",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 95
+        }
+      },
+      {
+        "comment": "",
+        "key": "Keine Termine",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 202
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Einträge",
+        "location": {
+          "startingColumn": 49,
+          "startingLine": 202
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Std.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 181
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 157
+        }
+      },
+      {
+        "comment": "",
+        "key": "Keine Einträge",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 265
+        }
+      },
+      {
+        "comment": "",
+        "key": "+%lld weitere",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 275
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 247
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 330
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tagesübersicht",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 387
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ · %lld Einträge",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 389
+        }
+      },
+      {
+        "comment": "",
+        "key": "Termin hinzufügen",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 398
+        }
+      },
+      {
+        "comment": "",
+        "key": "Öffnen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 614
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bearbeiten",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 616
+        }
+      },
+      {
+        "comment": "",
+        "key": "Termin löschen?",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 795
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neuer Termin",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 661
+        }
+      },
+      {
+        "comment": "",
+        "key": "Termin bearbeiten",
+        "location": {
+          "startingColumn": 57,
+          "startingLine": 661
+        }
+      },
+      {
+        "comment": "",
+        "key": "Titel",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 675
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ganztägig",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 699
+        }
+      },
+      {
+        "comment": "",
+        "key": "Datum",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 687
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 44,
+          "startingLine": 691
+        }
+      },
+      {
+        "comment": "",
+        "key": "Von",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 705
+        }
+      },
+      {
+        "comment": "",
+        "key": "bis",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 711
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 48,
+          "startingLine": 709
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 48,
+          "startingLine": 714
+        }
+      },
+      {
+        "comment": "",
+        "key": "Art",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 721
+        }
+      },
+      {
+        "comment": "",
+        "key": "Art",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 725
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fach",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 736
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fach",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 740
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kein Fach",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 741
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 773
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 782
+        }
+      },
+      {
+        "comment": "",
+        "key": "Anlegen",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 785
+        }
+      },
+      {
+        "comment": "",
+        "key": "Speichern",
+        "location": {
+          "startingColumn": 54,
+          "startingLine": 785
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 796
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 797
+        }
+      },
+      {
+        "comment": "",
+        "key": "Der Termin wird dauerhaft entfernt.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 799
+        }
+      }
+    ]
+  },
+  "version": 1
+}

@@ -1,0 +1,104 @@
+{
+  "source": "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/ToolsConverters.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Ausgangssystem",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 15
+        }
+      },
+      {
+        "comment": "",
+        "key": "32–126",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 71
+        }
+      },
+      {
+        "comment": "",
+        "key": "Zeichen, Dezimal, Hex oder Binär",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 67
+        }
+      },
+      {
+        "comment": "",
+        "key": "Zeichen",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 81
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dez",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 82
+        }
+      },
+      {
+        "comment": "",
+        "key": "Hex",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 83
+        }
+      },
+      {
+        "comment": "",
+        "key": "Binär",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 84
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 97
+        }
+      },
+      {
+        "comment": "",
+        "key": "Binär (1024)",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 161
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dezimal (1000)",
+        "location": {
+          "startingColumn": 55,
+          "startingLine": 161
+        }
+      },
+      {
+        "comment": "",
+        "key": "Einheit",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 149
+        }
+      },
+      {
+        "comment": "",
+        "key": "Einheit",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 152
+        }
+      }
+    ]
+  },
+  "version": 1
+}

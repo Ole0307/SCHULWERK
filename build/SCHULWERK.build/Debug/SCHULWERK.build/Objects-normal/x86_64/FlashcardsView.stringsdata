@@ -1,0 +1,408 @@
+{
+  "source": "/Users/ole/schulwerk-b/SCHULWERK/Features/Learning/FlashcardsView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Decks und Karten durchsuchen",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 122
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neues Deck",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 147
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Karten",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 188
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld neu · %lld gelernt",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 190
+        }
+      },
+      {
+        "comment": "",
+        "key": "Öffnen",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 203
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lernen",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 211
+        }
+      },
+      {
+        "comment": "",
+        "key": "Deck bearbeiten",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 217
+        }
+      },
+      {
+        "comment": "",
+        "key": "Karten verwalten",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 218
+        }
+      },
+      {
+        "comment": "",
+        "key": "Deck löschen",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 220
+        }
+      },
+      {
+        "comment": "",
+        "key": "Deck bearbeiten",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 238
+        }
+      },
+      {
+        "comment": "",
+        "key": "Karten verwalten",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 239
+        }
+      },
+      {
+        "comment": "",
+        "key": "Deck löschen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 241
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neues Deck",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 253
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neues Kartendeck",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 307
+        }
+      },
+      {
+        "comment": "",
+        "key": "Deck bearbeiten",
+        "location": {
+          "startingColumn": 53,
+          "startingLine": 307
+        }
+      },
+      {
+        "comment": "",
+        "key": "Name",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 311
+        }
+      },
+      {
+        "comment": "",
+        "key": "z. B. Netzwerktechnik",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 314
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fach",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 323
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 326
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kein Fach",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 327
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 338
+        }
+      },
+      {
+        "comment": "",
+        "key": "Speichern",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 341
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Karten · %lld neu",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 443
+        }
+      },
+      {
+        "comment": "",
+        "key": "Karten durchsuchen",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 466
+        }
+      },
+      {
+        "comment": "",
+        "key": "Karte",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 481
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fällige Karten lernen",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 487
+        }
+      },
+      {
+        "comment": "",
+        "key": "Alle Karten lernen",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 491
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lernen",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 496
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bearbeiten",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 519
+        }
+      },
+      {
+        "comment": "",
+        "key": "Jetzt wiederholen",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 520
+        }
+      },
+      {
+        "comment": "",
+        "key": "Karte löschen",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 522
+        }
+      },
+      {
+        "comment": "",
+        "key": "Vorderseite (Frage)",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 620
+        }
+      },
+      {
+        "comment": "",
+        "key": "Rückseite (Antwort)",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 631
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neue Karte",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 617
+        }
+      },
+      {
+        "comment": "",
+        "key": "Karte bearbeiten",
+        "location": {
+          "startingColumn": 47,
+          "startingLine": 617
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bild entfernen",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 649
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bild anhängen",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 660
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bild ersetzen",
+        "location": {
+          "startingColumn": 65,
+          "startingLine": 660
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 676
+        }
+      },
+      {
+        "comment": "",
+        "key": "Speichern",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 679
+        }
+      },
+      {
+        "comment": "",
+        "key": "Leertaste zum Aufdecken",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 874
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld / %lld",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 803
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fällige Karten",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 797
+        }
+      },
+      {
+        "comment": "",
+        "key": "Alle Karten",
+        "location": {
+          "startingColumn": 52,
+          "startingLine": 797
+        }
+      },
+      {
+        "comment": "",
+        "key": "Antwort zeigen",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 868
+        }
+      },
+      {
+        "comment": "",
+        "key": "Sitzung abgeschlossen",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 916
+        }
+      },
+      {
+        "comment": "",
+        "key": "Du hast %lld Karten wiederholt.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 918
+        }
+      },
+      {
+        "comment": "",
+        "key": "Die nächsten Wiederholungen richten sich nach dem SM-2-Algorithmus.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 928
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fertig",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 931
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 942
+        }
+      }
+    ]
+  },
+  "version": 1
+}

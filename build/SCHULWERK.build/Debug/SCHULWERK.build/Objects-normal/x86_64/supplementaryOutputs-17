@@ -1,0 +1,30 @@
+{
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/ClassesView.swift" : {
+    "const-values" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/ClassesView.swiftconstvalues",
+    "dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/ClassesView.d",
+    "diagnostics" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/ClassesView.dia",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/ClassesView.o",
+    "swift-dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/ClassesView.swiftdeps"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/DocumentsView.swift" : {
+    "const-values" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/DocumentsView.swiftconstvalues",
+    "dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/DocumentsView.d",
+    "diagnostics" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/DocumentsView.dia",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/DocumentsView.o",
+    "swift-dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/DocumentsView.swiftdeps"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/PDFToolsView.swift" : {
+    "const-values" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/PDFToolsView.swiftconstvalues",
+    "dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/PDFToolsView.d",
+    "diagnostics" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/PDFToolsView.dia",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/PDFToolsView.o",
+    "swift-dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/PDFToolsView.swiftdeps"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/SCHDocumentSupport.swift" : {
+    "const-values" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/SCHDocumentSupport.swiftconstvalues",
+    "dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/SCHDocumentSupport.d",
+    "diagnostics" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/SCHDocumentSupport.dia",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/SCHDocumentSupport.o",
+    "swift-dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/x86_64/SCHDocumentSupport.swiftdeps"
+  }
+}

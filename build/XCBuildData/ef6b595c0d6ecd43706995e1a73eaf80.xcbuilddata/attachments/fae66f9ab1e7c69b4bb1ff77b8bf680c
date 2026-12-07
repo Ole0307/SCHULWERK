@@ -1,0 +1,296 @@
+{
+  "" : {
+    "const-values" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SCHULWERK-primary.swiftconstvalues",
+    "dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SCHULWERK-primary.d",
+    "diagnostics" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SCHULWERK-primary.dia",
+    "emit-module-dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SCHULWERK-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SCHULWERK-primary-emit-module.dia",
+    "pch" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SCHULWERK-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SCHULWERK-primary.swiftdeps"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/App/AppCommands.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/AppCommands.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/AppCommands.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/AppCommands.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/App/GlobalSearchView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/GlobalSearchView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/GlobalSearchView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/GlobalSearchView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/App/Navigation.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/Navigation.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/Navigation.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/Navigation.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/App/QuickEntry.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/QuickEntry.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/QuickEntry.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/QuickEntry.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/App/RootView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/RootView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/RootView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/RootView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/App/SchulwerkApp.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SchulwerkApp.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SchulwerkApp.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SchulwerkApp.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/App/SidebarView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SidebarView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SidebarView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SidebarView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Core/CSVService.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/CSVService.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/CSVService.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/CSVService.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Core/DateKit.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/DateKit.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/DateKit.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/DateKit.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Core/DefaultCatalog.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/DefaultCatalog.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/DefaultCatalog.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/DefaultCatalog.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Core/FlashcardEngine.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/FlashcardEngine.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/FlashcardEngine.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/FlashcardEngine.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Core/Grading.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/Grading.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/Grading.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/Grading.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Core/ITToolbox.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ITToolbox.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ITToolbox.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ITToolbox.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Core/Models.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/Models.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/Models.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/Models.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Core/ModelsRecords.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ModelsRecords.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ModelsRecords.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ModelsRecords.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Core/NotificationService.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/NotificationService.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/NotificationService.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/NotificationService.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Core/SampleData.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SampleData.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SampleData.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SampleData.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Core/SchoolStore.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SchoolStore.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SchoolStore.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SchoolStore.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Core/SearchService.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SearchService.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SearchService.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SearchService.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Core/StoreQueries.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/StoreQueries.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/StoreQueries.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/StoreQueries.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Core/SubnetCalculator.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SubnetCalculator.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SubnetCalculator.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SubnetCalculator.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Design/Components.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/Components.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/Components.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/Components.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Design/Theme.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/Theme.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/Theme.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/Theme.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Learning/FlashcardsView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/FlashcardsView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/FlashcardsView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/FlashcardsView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Learning/KnowledgeView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/KnowledgeView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/KnowledgeView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/KnowledgeView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Learning/NotesShared.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/NotesShared.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/NotesShared.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/NotesShared.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Learning/NotesView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/NotesView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/NotesView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/NotesView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Learning/StudyPlannerView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/StudyPlannerView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/StudyPlannerView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/StudyPlannerView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/OnboardingView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/OnboardingView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/OnboardingView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/OnboardingView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Organisation/AttendanceView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/AttendanceView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/AttendanceView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/AttendanceView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Organisation/ClassBookView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ClassBookView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ClassBookView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ClassBookView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Organisation/ExamsView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ExamsView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ExamsView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ExamsView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Organisation/GradesView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/GradesView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/GradesView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/GradesView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Organisation/HomeworkView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/HomeworkView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/HomeworkView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/HomeworkView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Organisation/TasksView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/TasksView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/TasksView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/TasksView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Overview/CalendarView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/CalendarView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/CalendarView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/CalendarView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Overview/DashboardView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/DashboardView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/DashboardView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/DashboardView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Overview/HolidaysView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/HolidaysView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/HolidaysView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/HolidaysView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Overview/ScheduleView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ScheduleView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ScheduleView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ScheduleView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Overview/WeekOverviewView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/WeekOverviewView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/WeekOverviewView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/WeekOverviewView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/ClassesView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ClassesView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ClassesView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ClassesView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/DocumentsView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/DocumentsView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/DocumentsView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/DocumentsView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/PDFToolsView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/PDFToolsView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/PDFToolsView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/PDFToolsView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/SCHDocumentSupport.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SCHDocumentSupport.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SCHDocumentSupport.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SCHDocumentSupport.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/SubjectsView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SubjectsView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SubjectsView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SubjectsView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/TeachersView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/TeachersView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/TeachersView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/TeachersView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/ToolsConverters.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ToolsConverters.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ToolsConverters.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ToolsConverters.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/ToolsNetwork.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ToolsNetwork.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ToolsNetwork.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ToolsNetwork.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/ToolsReference.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ToolsReference.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ToolsReference.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ToolsReference.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/ToolsSecurity.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ToolsSecurity.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ToolsSecurity.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ToolsSecurity.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/ToolsView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ToolsView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ToolsView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/ToolsView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/System/SettingsDataAbout.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SettingsDataAbout.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SettingsDataAbout.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SettingsDataAbout.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/System/SettingsSchoolBackup.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SettingsSchoolBackup.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SettingsSchoolBackup.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SettingsSchoolBackup.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/System/SettingsView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SettingsView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SettingsView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/SettingsView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/System/StatisticsView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/StatisticsView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/StatisticsView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/StatisticsView.o"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Training/TrainingProgressView.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/TrainingProgressView.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/TrainingProgressView.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/TrainingProgressView.o"
+  },
+  "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/DerivedSources/GeneratedAssetSymbols.swift" : {
+    "index-unit-output-path" : "/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/GeneratedAssetSymbols.o",
+    "llvm-bc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/GeneratedAssetSymbols.bc",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/arm64/GeneratedAssetSymbols.o"
+  }
+}

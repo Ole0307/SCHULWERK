@@ -1,0 +1,30 @@
+{
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Learning/FlashcardsView.swift" : {
+    "const-values" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/FlashcardsView.swiftconstvalues",
+    "dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/FlashcardsView.d",
+    "diagnostics" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/FlashcardsView.dia",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/FlashcardsView.o",
+    "swift-dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/FlashcardsView.swiftdeps"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Learning/KnowledgeView.swift" : {
+    "const-values" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/KnowledgeView.swiftconstvalues",
+    "dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/KnowledgeView.d",
+    "diagnostics" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/KnowledgeView.dia",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/KnowledgeView.o",
+    "swift-dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/KnowledgeView.swiftdeps"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Learning/NotesShared.swift" : {
+    "const-values" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/NotesShared.swiftconstvalues",
+    "dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/NotesShared.d",
+    "diagnostics" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/NotesShared.dia",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/NotesShared.o",
+    "swift-dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/NotesShared.swiftdeps"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Learning/NotesView.swift" : {
+    "const-values" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/NotesView.swiftconstvalues",
+    "dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/NotesView.d",
+    "diagnostics" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/NotesView.dia",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/NotesView.o",
+    "swift-dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/NotesView.swiftdeps"
+  }
+}

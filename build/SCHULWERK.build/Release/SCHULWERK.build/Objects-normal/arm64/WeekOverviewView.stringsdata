@@ -1,0 +1,224 @@
+{
+  "source": "/Users/ole/schulwerk-b/SCHULWERK/Features/Overview/WeekOverviewView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Vorherige Woche",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 75
+        }
+      },
+      {
+        "comment": "",
+        "key": "Vorherige Woche",
+        "location": {
+          "startingColumn": 33,
+          "startingLine": 76
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nächste Woche",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 95
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nächste Woche",
+        "location": {
+          "startingColumn": 33,
+          "startingLine": 96
+        }
+      },
+      {
+        "comment": "",
+        "key": "Heute",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 99
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kalenderwoche %lld",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 79
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ – %@",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 82
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kalender",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 113
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 164
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tag im Kalender öffnen",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 279
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ im Kalender öffnen",
+        "location": {
+          "startingColumn": 33,
+          "startingLine": 280
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 213
+        }
+      },
+      {
+        "comment": "",
+        "key": "Berufsschultag ohne eingetragene Stunden",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 236
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kein Berufsschultag",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 262
+        }
+      },
+      {
+        "comment": "",
+        "key": "Entfall",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 253
+        }
+      },
+      {
+        "comment": "",
+        "key": "Vorheriger Monat",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 301
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nächster Monat",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 309
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 350
+        }
+      },
+      {
+        "comment": "",
+        "key": "Keine weiteren Berufsschultage im Zeitraum.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 383
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Std.",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 404
+        }
+      },
+      {
+        "comment": "",
+        "key": "Noch keine vergangenen Berufsschultage erfasst.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 424
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Std.",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 441
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ – %@",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 469
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Berufsschultage im Halbjahr",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 475
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld verbleibend",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 476
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld %%",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 483
+        }
+      },
+      {
+        "comment": "",
+        "key": "des Halbjahres",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 486
+        }
+      }
+    ]
+  },
+  "version": 1
+}

@@ -1,0 +1,30 @@
+{
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Organisation/GradesView.swift" : {
+    "const-values" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/GradesView.swiftconstvalues",
+    "dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/GradesView.d",
+    "diagnostics" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/GradesView.dia",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/GradesView.o",
+    "swift-dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/GradesView.swiftdeps"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Organisation/HomeworkView.swift" : {
+    "const-values" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/HomeworkView.swiftconstvalues",
+    "dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/HomeworkView.d",
+    "diagnostics" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/HomeworkView.dia",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/HomeworkView.o",
+    "swift-dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/HomeworkView.swiftdeps"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Organisation/TasksView.swift" : {
+    "const-values" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/TasksView.swiftconstvalues",
+    "dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/TasksView.d",
+    "diagnostics" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/TasksView.dia",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/TasksView.o",
+    "swift-dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/TasksView.swiftdeps"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Overview/CalendarView.swift" : {
+    "const-values" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/CalendarView.swiftconstvalues",
+    "dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/CalendarView.d",
+    "diagnostics" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/CalendarView.dia",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/CalendarView.o",
+    "swift-dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/CalendarView.swiftdeps"
+  }
+}

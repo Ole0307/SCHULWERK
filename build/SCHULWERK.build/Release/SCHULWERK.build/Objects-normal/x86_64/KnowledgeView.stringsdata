@@ -1,0 +1,512 @@
+{
+  "source": "/Users/ole/schulwerk-b/SCHULWERK/Features/Learning/KnowledgeView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Artikel löschen?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 117
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kategorie löschen?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 129
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kategorie",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 68
+        }
+      },
+      {
+        "comment": "",
+        "key": "Artikel",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 75
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 118
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 125
+        }
+      },
+      {
+        "comment": "",
+        "key": "„%@“ wird dauerhaft entfernt.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 127
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kategorie löschen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 130
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 133
+        }
+      },
+      {
+        "comment": "",
+        "key": "Die Artikel bleiben erhalten und werden als „Ohne Kategorie“ geführt.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 135
+        }
+      },
+      {
+        "comment": "",
+        "key": "Noch keine Kategorien. Lege eine an oder übernimm die Vorschläge der Wissensdatenbank.",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 187
+        }
+      },
+      {
+        "comment": "",
+        "key": "KATEGORIEN",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 167
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kategorie hinzufügen",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 180
+        }
+      },
+      {
+        "comment": "",
+        "key": "FISI-Kategorien anlegen",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 196
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bearbeiten …",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 216
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nach oben",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 219
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nach unten",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 220
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 222
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ohne Kategorie",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 235
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 239
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 264
+        }
+      },
+      {
+        "comment": "",
+        "key": "Wissen durchsuchen",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 285
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld von %lld Artikeln",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 340
+        }
+      },
+      {
+        "comment": "",
+        "key": "Markdown wird unterstützt",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 342
+        }
+      },
+      {
+        "comment": "",
+        "key": "Wissensdatenbank aufbauen",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 357
+        }
+      },
+      {
+        "comment": "",
+        "key": "Keine Artikel gefunden",
+        "location": {
+          "startingColumn": 67,
+          "startingLine": 357
+        }
+      },
+      {
+        "comment": "",
+        "key": "Halte Netzwerktechnik, Linux, IT-Sicherheit und Prüfungswissen als eigene Erklärungen fest.",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 360
+        }
+      },
+      {
+        "comment": "",
+        "key": "Passe Suche oder Kategorie an.",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 361
+        }
+      },
+      {
+        "comment": "",
+        "key": "Artikel schreiben",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 366
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kategorien aus dem FISI-Katalog anlegen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 370
+        }
+      },
+      {
+        "comment": "",
+        "key": "Typische Themen",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 383
+        }
+      },
+      {
+        "comment": "",
+        "key": "Favorit entfernen",
+        "location": {
+          "startingColumn": 44,
+          "startingLine": 438
+        }
+      },
+      {
+        "comment": "",
+        "key": "Als Favorit markieren",
+        "location": {
+          "startingColumn": 66,
+          "startingLine": 438
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bearbeiten …",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 441
+        }
+      },
+      {
+        "comment": "",
+        "key": "Duplizieren",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 444
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 453
+        }
+      },
+      {
+        "comment": "",
+        "key": "Artikel löschen?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 708
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neuer Artikel",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 587
+        }
+      },
+      {
+        "comment": "",
+        "key": "Artikel bearbeiten",
+        "location": {
+          "startingColumn": 57,
+          "startingLine": 587
+        }
+      },
+      {
+        "comment": "",
+        "key": "Titel des Artikels",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 608
+        }
+      },
+      {
+        "comment": "",
+        "key": "Favorit",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 642
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kategorie",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 618
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 619
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ohne Kategorie",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 620
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fach",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 630
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 631
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kein Fach",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 632
+        }
+      },
+      {
+        "comment": "",
+        "key": "Markdown: # Titel · - Liste · - [ ] Aufgabe · ``` Code · | Tabelle |",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 659
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 650
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 691
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 695
+        }
+      },
+      {
+        "comment": "",
+        "key": "Anlegen",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 697
+        }
+      },
+      {
+        "comment": "",
+        "key": "Speichern",
+        "location": {
+          "startingColumn": 52,
+          "startingLine": 697
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 709
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 713
+        }
+      },
+      {
+        "comment": "",
+        "key": "Der Artikel wird dauerhaft entfernt.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 715
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neue Kategorie",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 769
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kategorie bearbeiten",
+        "location": {
+          "startingColumn": 54,
+          "startingLine": 769
+        }
+      },
+      {
+        "comment": "",
+        "key": "Symbol",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 775
+        }
+      },
+      {
+        "comment": "",
+        "key": "Farbe",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 793
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 814
+        }
+      },
+      {
+        "comment": "",
+        "key": "Anlegen",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 816
+        }
+      },
+      {
+        "comment": "",
+        "key": "Speichern",
+        "location": {
+          "startingColumn": 52,
+          "startingLine": 816
+        }
+      }
+    ]
+  },
+  "version": 1
+}

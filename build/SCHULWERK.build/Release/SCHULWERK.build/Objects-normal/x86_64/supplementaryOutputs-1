@@ -1,0 +1,12 @@
+{
+  "/Users/ole/schulwerk-b/SCHULWERK/App/AppCommands.swift" : {
+    "abi-baseline-json" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/x86_64/SCHULWERK.abi.json",
+    "const-values" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/x86_64/SCHULWERK-primary.swiftconstvalues",
+    "dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/x86_64/SCHULWERK-primary.d",
+    "diagnostics" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/x86_64/SCHULWERK-primary.dia",
+    "objc-header" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/x86_64/SCHULWERK-Swift.h",
+    "swiftdoc" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/x86_64/SCHULWERK.swiftdoc",
+    "swiftmodule" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/x86_64/SCHULWERK.swiftmodule",
+    "swiftsourceinfo" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Release/SCHULWERK.build/Objects-normal/x86_64/SCHULWERK.swiftsourceinfo"
+  }
+}

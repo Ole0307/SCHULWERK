@@ -1,0 +1,224 @@
+{
+  "source": "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/SubjectsView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Archiv",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 37
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neues Fach",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 43
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fächer durchsuchen",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 76
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fach endgültig löschen?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 249
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fach und zugehörige Daten löschen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 250
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 251
+        }
+      },
+      {
+        "comment": "",
+        "key": "„%@“ wird entfernt. Zugehörige Noten, Unterrichtsstunden, Prüfungen und Klassenheft-Einträge werden gelöscht. Aufgaben, Notizen und Dokumente bleiben erhalten und verlieren die Fachzuordnung.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 253
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Lerninhalte · %lld Stunden/Woche · %@",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 271
+        }
+      },
+      {
+        "comment": "",
+        "key": "Speichern",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 282
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fach archivieren (im Stundenplan ausblenden)",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 426
+        }
+      },
+      {
+        "comment": "",
+        "key": "Name",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 333
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fachname",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 336
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kürzel",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 340
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kürzel",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 343
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lehrkraft",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 351
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lehrkraft",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 354
+        }
+      },
+      {
+        "comment": "",
+        "key": "Keine Angabe",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 355
+        }
+      },
+      {
+        "comment": "",
+        "key": "Reihenfolge",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 364
+        }
+      },
+      {
+        "comment": "",
+        "key": "Position",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 373
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 369
+        }
+      },
+      {
+        "comment": "",
+        "key": "Farbe",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 382
+        }
+      },
+      {
+        "comment": "",
+        "key": "Beschreibung",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 411
+        }
+      },
+      {
+        "comment": "",
+        "key": "Noch keine Lerninhalte hinterlegt.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 438
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neuer Lerninhalt",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 459
+        }
+      },
+      {
+        "comment": "",
+        "key": "Hinzufügen",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 462
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löscht das Fach mit Noten, Stunden, Prüfungen und Klassenheft-Einträgen.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 548
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fach löschen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 552
+        }
+      }
+    ]
+  },
+  "version": 1
+}

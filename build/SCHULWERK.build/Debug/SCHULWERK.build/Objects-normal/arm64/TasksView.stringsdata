@@ -1,0 +1,448 @@
+{
+  "source": "/Users/ole/schulwerk-b/SCHULWERK/Features/Organisation/TasksView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Aufgabe löschen?",
+        "location": {
+          "startingColumn": 13,
+          "startingLine": 142
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 149
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 150
+        }
+      },
+      {
+        "comment": "",
+        "key": "„%@“ wird dauerhaft entfernt.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 152
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld hohe Priorität",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 231
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neue Aufgabe",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 238
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aufgaben durchsuchen",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 250
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 316
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld min",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 512
+        }
+      },
+      {
+        "comment": "",
+        "key": "Als offen markieren",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 465
+        }
+      },
+      {
+        "comment": "",
+        "key": "Als erledigt markieren",
+        "location": {
+          "startingColumn": 52,
+          "startingLine": 465
+        }
+      },
+      {
+        "comment": "",
+        "key": "Weitere Aktionen",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 530
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 502
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ohne Datum",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 585
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld/%lld",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 490
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bearbeiten",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 518
+        }
+      },
+      {
+        "comment": "",
+        "key": "Duplizieren",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 519
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 521
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bearbeiten",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 539
+        }
+      },
+      {
+        "comment": "",
+        "key": "Duplizieren",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 540
+        }
+      },
+      {
+        "comment": "",
+        "key": "Wieder öffnen",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 542
+        }
+      },
+      {
+        "comment": "",
+        "key": "Als erledigt markieren",
+        "location": {
+          "startingColumn": 48,
+          "startingLine": 542
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 543
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neue Aufgabe",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 671
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aufgabe bearbeiten",
+        "location": {
+          "startingColumn": 53,
+          "startingLine": 671
+        }
+      },
+      {
+        "comment": "",
+        "key": "Titel der Aufgabe",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 683
+        }
+      },
+      {
+        "comment": "",
+        "key": "Beschreibung (optional)",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 699
+        }
+      },
+      {
+        "comment": "",
+        "key": "Art",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 709
+        }
+      },
+      {
+        "comment": "",
+        "key": "Art",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 713
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fach",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 725
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fach",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 729
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kein Fach",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 730
+        }
+      },
+      {
+        "comment": "",
+        "key": "Priorität",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 741
+        }
+      },
+      {
+        "comment": "",
+        "key": "Priorität",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 745
+        }
+      },
+      {
+        "comment": "",
+        "key": "Status",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 757
+        }
+      },
+      {
+        "comment": "",
+        "key": "Status",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 761
+        }
+      },
+      {
+        "comment": "",
+        "key": "Erinnerung für diese Aufgabe",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 819
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fällig am",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 778
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 781
+        }
+      },
+      {
+        "comment": "",
+        "key": "Wiederholung",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 793
+        }
+      },
+      {
+        "comment": "",
+        "key": "Wiederholung",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 797
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aufwand",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 808
+        }
+      },
+      {
+        "comment": "",
+        "key": "Keine Schätzung",
+        "location": {
+          "startingColumn": 54,
+          "startingLine": 813
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Minuten",
+        "location": {
+          "startingColumn": 75,
+          "startingLine": 813
+        }
+      },
+      {
+        "comment": "",
+        "key": "Noch keine Teilschritte. Checklisten helfen bei größeren Aufgaben.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 830
+        }
+      },
+      {
+        "comment": "",
+        "key": "Teilschritt entfernen",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 856
+        }
+      },
+      {
+        "comment": "",
+        "key": "Teilschritt hinzufügen",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 861
+        }
+      },
+      {
+        "comment": "",
+        "key": "Hinzufügen",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 867
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dateien werden lokal im Anhang-Ordner von SCHULWERK gespeichert.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 879
+        }
+      },
+      {
+        "comment": "",
+        "key": "Datei öffnen",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 899
+        }
+      },
+      {
+        "comment": "",
+        "key": "Anhang entfernen",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 907
+        }
+      },
+      {
+        "comment": "",
+        "key": "Datei anhängen",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 914
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 929
+        }
+      },
+      {
+        "comment": "",
+        "key": "Anlegen",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 932
+        }
+      },
+      {
+        "comment": "",
+        "key": "Speichern",
+        "location": {
+          "startingColumn": 50,
+          "startingLine": 932
+        }
+      }
+    ]
+  },
+  "version": 1
+}

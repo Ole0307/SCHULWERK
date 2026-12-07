@@ -1,0 +1,30 @@
+{
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/OnboardingView.swift" : {
+    "const-values" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/OnboardingView.swiftconstvalues",
+    "dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/OnboardingView.d",
+    "diagnostics" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/OnboardingView.dia",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/OnboardingView.o",
+    "swift-dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/OnboardingView.swiftdeps"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Features/Training/TrainingProgressView.swift" : {
+    "const-values" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/TrainingProgressView.swiftconstvalues",
+    "dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/TrainingProgressView.d",
+    "diagnostics" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/TrainingProgressView.dia",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/TrainingProgressView.o",
+    "swift-dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/TrainingProgressView.swiftdeps"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Integrations/WebUntis/WebUntisCoordinator.swift" : {
+    "const-values" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/WebUntisCoordinator.swiftconstvalues",
+    "dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/WebUntisCoordinator.d",
+    "diagnostics" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/WebUntisCoordinator.dia",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/WebUntisCoordinator.o",
+    "swift-dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/WebUntisCoordinator.swiftdeps"
+  },
+  "/Users/ole/schulwerk-b/SCHULWERK/Integrations/WebUntis/WebUntisSyncEngine.swift" : {
+    "const-values" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/WebUntisSyncEngine.swiftconstvalues",
+    "dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/WebUntisSyncEngine.d",
+    "diagnostics" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/WebUntisSyncEngine.dia",
+    "object" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/WebUntisSyncEngine.o",
+    "swift-dependencies" : "/Users/ole/schulwerk-b/build/SCHULWERK.build/Debug/SCHULWERK.build/Objects-normal/arm64/WebUntisSyncEngine.swiftdeps"
+  }
+}

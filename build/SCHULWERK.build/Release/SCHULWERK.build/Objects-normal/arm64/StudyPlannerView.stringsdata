@@ -1,0 +1,592 @@
+{
+  "source": "/Users/ole/schulwerk-b/SCHULWERK/Features/Learning/StudyPlannerView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Aus Prüfung planen",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 52
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neuer Plan",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 59
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bearbeiten",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 164
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lernzeit erfassen",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 165
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lernplan löschen",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 167
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ – %@",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 193
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lernblock",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 220
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lernzeit erfassen",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 227
+        }
+      },
+      {
+        "comment": "",
+        "key": "Plan bearbeiten",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 234
+        }
+      },
+      {
+        "comment": "",
+        "key": "Prüfung öffnen",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 236
+        }
+      },
+      {
+        "comment": "",
+        "key": "Plan löschen",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 241
+        }
+      },
+      {
+        "comment": "",
+        "key": "Als offen markieren",
+        "location": {
+          "startingColumn": 59,
+          "startingLine": 280
+        }
+      },
+      {
+        "comment": "",
+        "key": "Als erledigt markieren",
+        "location": {
+          "startingColumn": 83,
+          "startingLine": 280
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bearbeiten",
+        "location": {
+          "startingColumn": 44,
+          "startingLine": 283
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 44,
+          "startingLine": 284
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ · %@",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 308
+        }
+      },
+      {
+        "comment": "",
+        "key": "·",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 336
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Block%@",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 339
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld offen",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 477
+        }
+      },
+      {
+        "comment": "",
+        "key": "·",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 478
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld %%",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 481
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Min.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 520
+        }
+      },
+      {
+        "comment": "",
+        "key": "· überfällig",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 522
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neuer Lernplan",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 567
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lernplan bearbeiten",
+        "location": {
+          "startingColumn": 55,
+          "startingLine": 567
+        }
+      },
+      {
+        "comment": "",
+        "key": "Blöcke automatisch auf den Zeitraum verteilen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 627
+        }
+      },
+      {
+        "comment": "",
+        "key": "z. B. Netzwerktechnik wiederholen",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 572
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 580
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kein Fach",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 581
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 591
+        }
+      },
+      {
+        "comment": "",
+        "key": "Keine Verknüpfung",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 592
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ · %@",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 594
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Min.",
+        "location": {
+          "startingColumn": 25,
+          "startingLine": 608
+        }
+      },
+      {
+        "comment": "",
+        "key": "Themen",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 612
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ein Thema pro Zeile oder durch Komma getrennt. Ohne Angabe wird ein Wiederholungsblock erstellt.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 622
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Blöcke · %@",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 634
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 642
+        }
+      },
+      {
+        "comment": "",
+        "key": "Erstellen",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 645
+        }
+      },
+      {
+        "comment": "",
+        "key": "Speichern",
+        "location": {
+          "startingColumn": 56,
+          "startingLine": 645
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 718
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lernplan aus Prüfung",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 769
+        }
+      },
+      {
+        "comment": "",
+        "key": "Themen und Lernzeit werden automatisch verteilt.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 771
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 789
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ · %@",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 791
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 808
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 813
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Min.",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 817
+        }
+      },
+      {
+        "comment": "",
+        "key": "Themen (aus der Prüfung übernommen)",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 821
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 856
+        }
+      },
+      {
+        "comment": "",
+        "key": "Plan erstellen",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 859
+        }
+      },
+      {
+        "comment": "",
+        "key": "Vorschau",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 880
+        }
+      },
+      {
+        "comment": "",
+        "key": "… und %lld weitere Blöcke",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 904
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Min.",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 895
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lernblock hinzufügen",
+        "location": {
+          "startingColumn": 33,
+          "startingLine": 977
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lernblock bearbeiten",
+        "location": {
+          "startingColumn": 59,
+          "startingLine": 977
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bereits erledigt",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 1003
+        }
+      },
+      {
+        "comment": "",
+        "key": "Datum",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 981
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 984
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dauer",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 988
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Minuten",
+        "location": {
+          "startingColumn": 25,
+          "startingLine": 991
+        }
+      },
+      {
+        "comment": "",
+        "key": "Thema",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 994
+        }
+      },
+      {
+        "comment": "",
+        "key": "z. B. Subnetting Übungen",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 997
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 1009
+        }
+      },
+      {
+        "comment": "",
+        "key": "Speichern",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 1012
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lernzeit erfassen",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 1054
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dauer",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1061
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Minuten",
+        "location": {
+          "startingColumn": 25,
+          "startingLine": 1064
+        }
+      },
+      {
+        "comment": "",
+        "key": "Datum",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1067
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 1070
+        }
+      },
+      {
+        "comment": "",
+        "key": "Notiz",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1074
+        }
+      },
+      {
+        "comment": "",
+        "key": "Was wurde gelernt?",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 1077
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 1086
+        }
+      },
+      {
+        "comment": "",
+        "key": "Speichern",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 1089
+        }
+      }
+    ]
+  },
+  "version": 1
+}

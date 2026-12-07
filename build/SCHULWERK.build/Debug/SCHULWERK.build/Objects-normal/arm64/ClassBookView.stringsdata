@@ -1,0 +1,360 @@
+{
+  "source": "/Users/ole/schulwerk-b/SCHULWERK/Features/Organisation/ClassBookView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Eintrag löschen?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 143
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 144
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 151
+        }
+      },
+      {
+        "comment": "",
+        "key": "Der Eintrag vom %@ wird dauerhaft entfernt.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 153
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 217
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 227
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lege zuerst ein Fach an.",
+        "location": {
+          "startingColumn": 50,
+          "startingLine": 253
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neuen Klassenheft-Eintrag anlegen",
+        "location": {
+          "startingColumn": 79,
+          "startingLine": 253
+        }
+      },
+      {
+        "comment": "",
+        "key": "Themen, Übungen, Hausaufgaben durchsuchen",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 198
+        }
+      },
+      {
+        "comment": "",
+        "key": "Alle Fächer",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 218
+        }
+      },
+      {
+        "comment": "",
+        "key": "Alle Monate",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 228
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lücke nachtragen",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 242
+        }
+      },
+      {
+        "comment": "",
+        "key": "Eintrag",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 249
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 266
+        }
+      },
+      {
+        "comment": "",
+        "key": "1 Eintrag",
+        "location": {
+          "startingColumn": 55,
+          "startingLine": 270
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Einträge",
+        "location": {
+          "startingColumn": 69,
+          "startingLine": 270
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 291
+        }
+      },
+      {
+        "comment": "",
+        "key": "Keine Inhalte dokumentiert",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 377
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bearbeiten …",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 320
+        }
+      },
+      {
+        "comment": "",
+        "key": "Klassenheft-Eintrag duplizieren",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 321
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fach „%@“ öffnen",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 324
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 330
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bearbeiten …",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 389
+        }
+      },
+      {
+        "comment": "",
+        "key": "Duplizieren",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 390
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 391
+        }
+      },
+      {
+        "comment": "",
+        "key": "Eintrag löschen?",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 634
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neuer Klassenheft-Eintrag",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 481
+        }
+      },
+      {
+        "comment": "",
+        "key": "Eintrag bearbeiten",
+        "location": {
+          "startingColumn": 69,
+          "startingLine": 481
+        }
+      },
+      {
+        "comment": "",
+        "key": "Trage hier nach, welche Inhalte dir fehlen. Der Eintrag bleibt in der Historie sichtbar markiert.",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 506
+        }
+      },
+      {
+        "comment": "",
+        "key": "Datum",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 517
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 518
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fach",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 529
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 530
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lehrkraft",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 540
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 541
+        }
+      },
+      {
+        "comment": "",
+        "key": "Keine Angabe",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 542
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mindestens ein Inhaltsfeld ausfüllen",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 610
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 605
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 614
+        }
+      },
+      {
+        "comment": "",
+        "key": "Anlegen",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 616
+        }
+      },
+      {
+        "comment": "",
+        "key": "Speichern",
+        "location": {
+          "startingColumn": 52,
+          "startingLine": 616
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 635
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 639
+        }
+      },
+      {
+        "comment": "",
+        "key": "Der Eintrag wird dauerhaft aus dem Klassenheft entfernt.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 641
+        }
+      }
+    ]
+  },
+  "version": 1
+}

@@ -1,0 +1,376 @@
+{
+  "source": "/Users/ole/schulwerk-b/SCHULWERK/Features/Training/TrainingProgressView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Bearbeiten",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 32
+        }
+      },
+      {
+        "comment": "",
+        "key": "Meilenstein",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 39
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Tage verbleibend",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 113
+        }
+      },
+      {
+        "comment": "",
+        "key": "Berufsschulhalbjahre",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 233
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Schultage bis zum Halbjahresende",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 236
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@ – %@",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 278
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Schultage",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 289
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abgeschlossen",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 284
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld %% · läuft",
+        "location": {
+          "startingColumn": 60,
+          "startingLine": 284
+        }
+      },
+      {
+        "comment": "",
+        "key": "Beginnt in %lld Tagen",
+        "location": {
+          "startingColumn": 115,
+          "startingLine": 284
+        }
+      },
+      {
+        "comment": "",
+        "key": "·",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 365
+        }
+      },
+      {
+        "comment": "",
+        "key": "·",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 368
+        }
+      },
+      {
+        "comment": "",
+        "key": "Als offen markieren",
+        "location": {
+          "startingColumn": 43,
+          "startingLine": 385
+        }
+      },
+      {
+        "comment": "",
+        "key": "Als erreicht markieren",
+        "location": {
+          "startingColumn": 67,
+          "startingLine": 385
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bearbeiten",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 388
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 392
+        }
+      },
+      {
+        "comment": "",
+        "key": "Noch kein Eintrag erfasst",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 499
+        }
+      },
+      {
+        "comment": "",
+        "key": "Trage regelmäßig deine Tätigkeiten ein.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 501
+        }
+      },
+      {
+        "comment": "",
+        "key": "Letzter Eintrag am %@",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 493
+        }
+      },
+      {
+        "comment": "",
+        "key": "Vor %lld Tagen aktualisiert",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 495
+        }
+      },
+      {
+        "comment": "",
+        "key": "Heute eingetragen",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 508
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ausbildung bearbeiten",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 548
+        }
+      },
+      {
+        "comment": "",
+        "key": "Berichtsheft-Eintrag vorhanden",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 592
+        }
+      },
+      {
+        "comment": "",
+        "key": "Betrieb",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 552
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ausbildungsbetrieb",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 555
+        }
+      },
+      {
+        "comment": "",
+        "key": "Beginn",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 564
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 567
+        }
+      },
+      {
+        "comment": "",
+        "key": "Voraussichtliches Ende",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 573
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 576
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dauer",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 582
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Jahre, %lld Monate",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 586
+        }
+      },
+      {
+        "comment": "",
+        "key": "Letzter Eintrag",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 597
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 600
+        }
+      },
+      {
+        "comment": "",
+        "key": "Notizen",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 607
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 621
+        }
+      },
+      {
+        "comment": "",
+        "key": "Speichern",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 624
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neuer Meilenstein",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 673
+        }
+      },
+      {
+        "comment": "",
+        "key": "Meilenstein bearbeiten",
+        "location": {
+          "startingColumn": 59,
+          "startingLine": 673
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bereits erreicht",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 702
+        }
+      },
+      {
+        "comment": "",
+        "key": "z. B. Zwischenprüfung",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 677
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 686
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 692
+        }
+      },
+      {
+        "comment": "",
+        "key": "Notiz",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 707
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 721
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 733
+        }
+      },
+      {
+        "comment": "",
+        "key": "Speichern",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 736
+        }
+      }
+    ]
+  },
+  "version": 1
+}

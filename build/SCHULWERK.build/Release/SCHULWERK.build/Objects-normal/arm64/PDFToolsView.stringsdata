@@ -1,0 +1,432 @@
+{
+  "source": "/Users/ole/schulwerk-b/SCHULWERK/Features/Resources/PDFToolsView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "PDF-Werkzeug",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 312
+        }
+      },
+      {
+        "comment": "",
+        "key": "OK",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 313
+        }
+      },
+      {
+        "comment": "",
+        "key": "PDF importieren",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 332
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Lesezeichen",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 400
+        }
+      },
+      {
+        "comment": "",
+        "key": "Alle Markierungen dieser Seite entfernen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 459
+        }
+      },
+      {
+        "comment": "",
+        "key": "Endgültig löschen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 464
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 471
+        }
+      },
+      {
+        "comment": "",
+        "key": "Seite %lld",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 487
+        }
+      },
+      {
+        "comment": "",
+        "key": "Treffer %lld",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 490
+        }
+      },
+      {
+        "comment": "",
+        "key": "Keine Treffer für „%@“",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 523
+        }
+      },
+      {
+        "comment": "",
+        "key": "Suche beenden",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 524
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld %%",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 610
+        }
+      },
+      {
+        "comment": "",
+        "key": "Vorherige Seite",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 543
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nächste Seite",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 550
+        }
+      },
+      {
+        "comment": "",
+        "key": "Verkleinern",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 609
+        }
+      },
+      {
+        "comment": "",
+        "key": "Vergrößern",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 617
+        }
+      },
+      {
+        "comment": "",
+        "key": "An Fenster anpassen",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 620
+        }
+      },
+      {
+        "comment": "",
+        "key": "Einzelne Seite",
+        "location": {
+          "startingColumn": 44,
+          "startingLine": 628
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fortlaufend",
+        "location": {
+          "startingColumn": 63,
+          "startingLine": 628
+        }
+      },
+      {
+        "comment": "",
+        "key": "Markierung auf der aktuellen Seite hinzufügen",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 637
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dokument bearbeiten",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 643
+        }
+      },
+      {
+        "comment": "",
+        "key": "/ %lld",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 561
+        }
+      },
+      {
+        "comment": "",
+        "key": "1",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 553
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld/%lld",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 578
+        }
+      },
+      {
+        "comment": "",
+        "key": "Im PDF suchen",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 572
+        }
+      },
+      {
+        "comment": "",
+        "key": "Öffnen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 646
+        }
+      },
+      {
+        "comment": "",
+        "key": "Im Finder zeigen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 647
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kopie exportieren …",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 650
+        }
+      },
+      {
+        "comment": "",
+        "key": "Markierungen dieser Seite entfernen …",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 653
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aus Bibliothek löschen …",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 658
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 796
+        }
+      },
+      {
+        "comment": "",
+        "key": "Noch keine Lesezeichen.\nDie aktuelle Seite lässt sich oben mit einem Klick merken.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 857
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lesezeichen",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 839
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aktuelle Seite als Lesezeichen speichern",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 851
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lesezeichen",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 846
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lesezeichen umbenennen",
+        "location": {
+          "startingColumn": 13,
+          "startingLine": 910
+        }
+      },
+      {
+        "comment": "",
+        "key": "Seite %lld",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 885
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aufschlagen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 902
+        }
+      },
+      {
+        "comment": "",
+        "key": "Umbenennen …",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 903
+        }
+      },
+      {
+        "comment": "",
+        "key": "Lesezeichen löschen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 907
+        }
+      },
+      {
+        "comment": "",
+        "key": "Name",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 916
+        }
+      },
+      {
+        "comment": "",
+        "key": "Speichern",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 917
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 918
+        }
+      },
+      {
+        "comment": "",
+        "key": "Gib dem Lesezeichen einen aussagekräftigen Namen.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 920
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld Seiten",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 969
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1009
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dokument",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1032
+        }
+      },
+      {
+        "comment": "",
+        "key": "Markierungen",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1063
+        }
+      },
+      {
+        "comment": "",
+        "key": "Auf dieser Seite gibt es keine Markierungen.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 1068
+        }
+      },
+      {
+        "comment": "",
+        "key": "Der Textmarker setzt eine Markierung auf der aktuellen Seite und speichert sie in der PDF-Datei.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 1101
+        }
+      },
+      {
+        "comment": "",
+        "key": "Metadaten bearbeiten",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 1058
+        }
+      },
+      {
+        "comment": "",
+        "key": "Markierung %lld · Seite %lld",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 1078
+        }
+      },
+      {
+        "comment": "",
+        "key": "Markierung entfernen",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 1092
+        }
+      }
+    ]
+  },
+  "version": 1
+}

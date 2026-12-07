@@ -1,0 +1,328 @@
+{
+  "source": "/Users/ole/schulwerk-b/SCHULWERK/Features/Organisation/HomeworkView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Hausaufgabe löschen?",
+        "location": {
+          "startingColumn": 13,
+          "startingLine": 81
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 88
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 89
+        }
+      },
+      {
+        "comment": "",
+        "key": "„%@“ wird dauerhaft entfernt.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 91
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neue Hausaufgabe",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 157
+        }
+      },
+      {
+        "comment": "",
+        "key": "Durchsuchen",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 168
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nachweis: %@",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 396
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bearbeiten",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 337
+        }
+      },
+      {
+        "comment": "",
+        "key": "Als abgegeben markieren",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 339
+        }
+      },
+      {
+        "comment": "",
+        "key": "Duplizieren",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 341
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 343
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld/%lld",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 374
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 379
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ohne Abgabedatum",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 482
+        }
+      },
+      {
+        "comment": "",
+        "key": "Erledigt",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 430
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abgeben",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 427
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bearbeiten",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 435
+        }
+      },
+      {
+        "comment": "",
+        "key": "Bearbeiten",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 459
+        }
+      },
+      {
+        "comment": "",
+        "key": "Als abgegeben markieren",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 461
+        }
+      },
+      {
+        "comment": "",
+        "key": "Duplizieren",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 463
+        }
+      },
+      {
+        "comment": "",
+        "key": "Löschen",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 465
+        }
+      },
+      {
+        "comment": "",
+        "key": "Neue Hausaufgabe",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 548
+        }
+      },
+      {
+        "comment": "",
+        "key": "Hausaufgabe bearbeiten",
+        "location": {
+          "startingColumn": 61,
+          "startingLine": 548
+        }
+      },
+      {
+        "comment": "",
+        "key": "Was ist auf?",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 562
+        }
+      },
+      {
+        "comment": "",
+        "key": "Aufgabenbeschreibung, Seiten, Nummern …",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 578
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fach",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 588
+        }
+      },
+      {
+        "comment": "",
+        "key": "Fach",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 592
+        }
+      },
+      {
+        "comment": "",
+        "key": "Kein Fach",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 593
+        }
+      },
+      {
+        "comment": "",
+        "key": "Priorität",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 604
+        }
+      },
+      {
+        "comment": "",
+        "key": "Priorität",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 608
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abgabedatum",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 624
+        }
+      },
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 48,
+          "startingLine": 627
+        }
+      },
+      {
+        "comment": "",
+        "key": "Status",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 637
+        }
+      },
+      {
+        "comment": "",
+        "key": "Status",
+        "location": {
+          "startingColumn": 40,
+          "startingLine": 641
+        }
+      },
+      {
+        "comment": "",
+        "key": "Notiere, wie die Hausaufgabe erledigt wurde – z. B. abgegeben, digital hochgeladen oder besprochen.",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 660
+        }
+      },
+      {
+        "comment": "",
+        "key": "Noch keine Dateien angehängt.",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 679
+        }
+      },
+      {
+        "comment": "",
+        "key": "Datei anhängen",
+        "location": {
+          "startingColumn": 39,
+          "startingLine": 711
+        }
+      },
+      {
+        "comment": "",
+        "key": "Abbrechen",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 729
+        }
+      },
+      {
+        "comment": "",
+        "key": "Anlegen",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 732
+        }
+      },
+      {
+        "comment": "",
+        "key": "Speichern",
+        "location": {
+          "startingColumn": 54,
+          "startingLine": 732
+        }
+      }
+    ]
+  },
+  "version": 1
+}

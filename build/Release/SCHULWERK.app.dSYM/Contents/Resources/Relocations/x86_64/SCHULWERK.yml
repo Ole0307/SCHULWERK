@@ -1,0 +1,5 @@
+---
+triple:          'x86_64-apple-darwin'
+binary-path:     '/Users/ole/schulwerk-b/build/Release/SCHULWERK.app/Contents/MacOS/SCHULWERK'
+relocations:     []
+...
