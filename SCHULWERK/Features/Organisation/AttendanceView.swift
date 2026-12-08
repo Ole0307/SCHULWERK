@@ -450,6 +450,9 @@ private struct AttendanceRow: View {
                     .lineLimit(1)
                     .frame(maxWidth: 180, alignment: .trailing)
             }
+            if record.isExternal {
+                SWBadge(text: "WebUntis", tint: .indigo, symbol: "arrow.triangle.2.circlepath")
+            }
             SWBadge(text: record.status.shortTitle, tint: AttendanceStyle.tint(record.status), symbol: record.status.symbol)
         }
         .padding(.horizontal, SWSpacing.sm)
@@ -479,6 +482,13 @@ private struct AttendanceRecordEditor: View {
         VStack(alignment: .leading, spacing: SWSpacing.md) {
             Text(record == nil ? "Anwesenheit erfassen" : "Anwesenheit bearbeiten")
                 .font(SWFont.sectionTitle)
+
+            if record?.isExternal == true {
+                Label("Dieser Eintrag stammt aus WebUntis. Beim Speichern wird er zu einem lokalen Eintrag und nicht mehr automatisch aktualisiert.", systemImage: "arrow.triangle.2.circlepath")
+                    .font(SWFont.caption)
+                    .foregroundStyle(.indigo)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             HStack(spacing: SWSpacing.md) {
                 Text("Datum")
@@ -601,6 +611,11 @@ private struct AttendanceRecordEditor: View {
         result.subjectID = subjectID
         result.status = status
         result.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        if record?.isExternal == true {
+            result.origin = .manual
+            result.externalID = nil
+            result.lastSyncedAt = nil
+        }
         store.upsert(result, in: \.attendance)
         store.log("Anwesenheit: \(status.title) erfasst", symbol: status.symbol)
         app.showToast("Eintrag gespeichert")

@@ -44,7 +44,7 @@ struct TrainingProgressView: View {
 
                 hero
                 statsRow
-                termsSection
+                yearsSection
                 HStack(alignment: .top, spacing: SWSpacing.lg) {
                     milestonesSection
                     VStack(alignment: .leading, spacing: SWSpacing.lg) {
@@ -88,7 +88,7 @@ struct TrainingProgressView: View {
 
                 VStack(alignment: .leading, spacing: SWSpacing.xs) {
                     HStack(spacing: SWSpacing.xs) {
-                        SWBadge(text: "Ausbildungsjahr \(store.trainingYear)", tint: .green, filled: true)
+                        SWBadge(text: store.trainingYearLabel, tint: .green, filled: true)
                         SWBadge(text: "Seit \(DateKit.format(training.startDate, choice: store.data.settings.dateFormat))", tint: .secondary)
                     }
                     Text(training.company.isEmpty ? "Ausbildungsbetrieb" : training.company)
@@ -119,7 +119,7 @@ struct TrainingProgressView: View {
                     HStack(spacing: SWSpacing.lg) {
                         bigMetric("\(elapsedDays)", "vergangene Tage", "calendar", Color.swTextSecondary)
                         bigMetric("\(store.trainingDaysRemaining)", "verbleibende Tage", "hourglass", .orange)
-                        bigMetric(totalYearsText, "Ausbildungsdauer", "clock", .purple)
+                        bigMetric("\(store.trainingYearsCount)", "Lehrjahre", "clock", .purple)
                     }
                     .padding(.top, SWSpacing.xxs)
                 }
@@ -130,15 +130,6 @@ struct TrainingProgressView: View {
 
     private var elapsedDays: Int {
         max(0, DateKit.daysBetween(training.startDate, min(Date(), training.endDate)))
-    }
-
-    private var totalYearsText: String {
-        let days = max(1, training.totalDays)
-        let years = Double(days) / 365.0
-        if abs(years.rounded() - years) < 0.08 {
-            return "\(Int(years.rounded())) Jahre"
-        }
-        return String(format: "%.1f Jahre", years)
     }
 
     private func dateBlock(_ label: String, _ date: Date, _ tint: Color) -> some View {
@@ -172,17 +163,17 @@ struct TrainingProgressView: View {
     private var statsRow: some View {
         HStack(spacing: SWSpacing.sm) {
             SWStatTile(
-                label: "Ausbildungsjahr",
-                value: "\(store.trainingYear). Jahr",
-                note: training.year() >= 4 ? "Letztes Jahr" : "von 3,5 Jahren",
+                label: "Lehrjahr",
+                value: "\(store.trainingYear) von \(store.trainingYearsCount)",
+                note: activeYearRange,
                 symbol: "calendar",
                 tint: .green
             )
             SWStatTile(
-                label: "Halbjahre",
-                value: "\(store.data.terms.count)",
-                note: activeTermName,
-                symbol: "rectangle.split.2x1",
+                label: "Schultage",
+                value: "\(store.schoolDaysRemainingInTrainingYear)",
+                note: "bis Lehrjahresende",
+                symbol: "building.columns",
                 tint: .teal
             )
             SWStatTile(
@@ -209,8 +200,9 @@ struct TrainingProgressView: View {
         }
     }
 
-    private var activeTermName: String {
-        store.activeTerm?.name ?? "Kein Halbjahr"
+    private var activeYearRange: String {
+        guard let year = store.activeTrainingYear else { return "–" }
+        return "\(DateKit.format(year.start, choice: .ddMMyy)) – \(DateKit.format(year.end, choice: .ddMMyy))"
     }
 
     private var nextExamShort: String {
@@ -225,63 +217,58 @@ struct TrainingProgressView: View {
         return "–"
     }
 
-    // MARK: - Halbjahre
+    // MARK: - Lehrjahre
 
-    private var termsSection: some View {
+    private var yearsSection: some View {
         VStack(alignment: .leading, spacing: SWSpacing.sm) {
             HStack {
-                Text("Berufsschulhalbjahre")
+                Text("Lehrjahre")
                     .font(SWFont.sectionTitle)
                 Spacer()
-                Text("\(store.schoolDaysRemainingInTerm) Schultage bis zum Halbjahresende")
+                Text("automatisch aus dem Ausbildungsbeginn berechnet")
                     .font(SWFont.caption)
                     .foregroundStyle(.secondary)
             }
-            if store.sortedTerms.isEmpty {
-                SWCard {
-                    SWEmptyState(symbol: "calendar.badge.plus", title: "Keine Halbjahre", message: "Lege in den Einstellungen Halbjahre an, um den Fortschritt zu sehen.")
-                }
-            } else {
-                HStack(spacing: SWSpacing.sm) {
-                    ForEach(store.sortedTerms) { term in
-                        termCard(term)
-                    }
+            HStack(spacing: SWSpacing.sm) {
+                ForEach(store.trainingYears) { year in
+                    yearCard(year)
                 }
             }
         }
     }
 
-    private func termCard(_ term: SchoolTerm) -> some View {
-        let termProgress = progress(in: term)
-        let remaining = DateKit.countSchoolDays(
-            from: max(DateKit.startOfDay(Date()), term.start),
-            to: term.end,
-            weekdays: store.schoolWeekdays,
-            holidays: store.data.holidays
-        )
-        let isActive = store.activeTerm?.id == term.id
-        let isPast = term.end < DateKit.startOfDay(Date())
+    private func yearCard(_ year: TrainingYear) -> some View {
+        let yearProgress = year.progress()
+        let isActive = store.activeTrainingYear?.index == year.index
+        let isPast = year.end < DateKit.startOfDay(Date())
+        let schoolDays = store.schoolDayCount(from: year.start, to: year.end)
+        let remaining = store.schoolDayCount(from: max(DateKit.startOfDay(Date()), year.start), to: year.end)
+        let statusText = isPast
+            ? "\(schoolDays) Schultage"
+            : isActive
+                ? "\(Int((yearProgress * 100).rounded())) % · läuft"
+                : "Beginnt in \(DateKit.daysBetween(Date(), year.start)) Tagen"
         return VStack(alignment: .leading, spacing: SWSpacing.xs) {
             HStack {
-                Text(term.name)
+                Text(year.name)
                     .font(SWFont.bodyStrong)
                     .lineLimit(1)
                 Spacer()
                 if isActive {
                     SWBadge(text: "Aktiv", tint: .green, filled: true)
                 } else if isPast {
-                    SWBadge(text: "Vergangen", tint: .secondary)
+                    SWBadge(text: "Abgeschlossen", tint: .secondary)
                 } else {
                     SWBadge(text: "Geplant", tint: .blue)
                 }
             }
-            Text("\(DateKit.format(term.start, choice: .ddMMyy)) – \(DateKit.format(term.end, choice: .ddMMyy))")
+            Text("\(DateKit.format(year.start, choice: .ddMMyy)) – \(DateKit.format(year.end, choice: .ddMMyy))")
                 .font(SWFont.tiny)
                 .foregroundStyle(.secondary)
-            SWProgressBar(value: termProgress, tint: isActive ? store.accentColor : Color.secondary, height: 4)
+            SWProgressBar(value: yearProgress, tint: isActive ? store.accentColor : Color.secondary, height: 4)
                 .padding(.top, 2)
             HStack {
-                Text(isPast ? "Abgeschlossen" : isActive ? "\(Int((termProgress * 100).rounded())) % · läuft" : "Beginnt in \(DateKit.daysBetween(Date(), term.start)) Tagen")
+                Text(statusText)
                     .font(SWFont.tiny)
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -299,13 +286,6 @@ struct TrainingProgressView: View {
             RoundedRectangle(cornerRadius: SWRadius.md, style: .continuous)
                 .strokeBorder(isActive ? store.accentColor.opacity(0.35) : Color.swStroke, lineWidth: 1)
         )
-    }
-
-    private func progress(in term: SchoolTerm, now: Date = Date()) -> Double {
-        if now <= term.start { return 0 }
-        if now >= term.end { return 1 }
-        let total = max(1, DateKit.daysBetween(term.start, term.end))
-        return min(1, max(0, Double(DateKit.daysBetween(term.start, now)) / Double(total)))
     }
 
     // MARK: - Meilensteine

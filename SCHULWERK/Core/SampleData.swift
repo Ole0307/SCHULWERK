@@ -11,6 +11,7 @@ enum SampleData {
         data.student = student
         data.training = training
         data.settings.schoolWeekdays = weekdays
+        data.settings.schoolDaySource = .manual
         data.settings.hasCompletedOnboarding = true
         data.terms = DefaultCatalog.terms(around: Date())
         data.settings.activeTermID = DefaultCatalog.currentTerm(from: data.terms)?.id

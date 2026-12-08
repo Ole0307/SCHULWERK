@@ -4,22 +4,23 @@ import Charts
 struct StatisticsView: View {
     @Environment(SchoolStore.self) private var store
 
-    @State private var termID: UUID?
+    @State private var yearIndex: Int?
     @State private var didSetup = false
 
     // MARK: - Zeitraum
 
-    private var selectedTerm: SchoolTerm? {
-        store.data.terms.first { $0.id == termID }
+    private var selectedYear: TrainingYear? {
+        guard let yearIndex else { return nil }
+        return store.trainingYears.first { $0.index == yearIndex }
     }
 
     private func inPeriod(_ date: Date) -> Bool {
-        guard let term = selectedTerm else { return true }
-        return term.contains(date)
+        guard let year = selectedYear else { return true }
+        return year.contains(date)
     }
 
     private var periodLabel: String {
-        selectedTerm?.name ?? "Gesamter Zeitraum"
+        selectedYear?.name ?? "Gesamte Ausbildung"
     }
 
     private var grades: [Grade] {
@@ -247,20 +248,20 @@ struct StatisticsView: View {
         .onAppear {
             guard !didSetup else { return }
             didSetup = true
-            termID = store.activeTerm?.id
+            yearIndex = store.activeTrainingYear?.index
         }
     }
 
     private var toolbar: some View {
         HStack(spacing: SWSpacing.sm) {
-            Picker("Zeitraum", selection: $termID) {
-                Text("Gesamter Zeitraum").tag(UUID?.none)
-                ForEach(store.sortedTerms) { term in
-                    Text(term.name).tag(UUID?.some(term.id))
+            Picker("Lehrjahr", selection: $yearIndex) {
+                Text("Gesamte Ausbildung").tag(Int?.none)
+                ForEach(store.trainingYears) { year in
+                    Text(year.name).tag(Int?.some(year.index))
                 }
             }
             .labelsHidden()
-            .frame(width: 230)
+            .frame(width: 200)
 
             Text(periodLabel)
                 .font(SWFont.caption)
@@ -586,7 +587,7 @@ struct StatisticsView: View {
         var values: [WeeklyValue] = []
         for offset in stride(from: 7, through: 0, by: -1) {
             guard let week = calendar.date(byAdding: .day, value: -7 * offset, to: currentWeekStart) else { continue }
-            if let term = selectedTerm, week < DateKit.startOfDay(term.start) {
+            if let year = selectedYear, week < DateKit.startOfDay(year.start) {
                 continue
             }
             values.append(WeeklyValue(

@@ -323,6 +323,27 @@ final class PersistenceTests: XCTestCase {
         XCTAssertNotNil(next)
         XCTAssertEqual(next.map(DateKit.weekdayNumber), 2)
     }
+
+    func testNextSchoolDayIsNotAFinishedDay() {
+        let store = SchoolStore(directory: directory)
+        store.data.settings.schoolWeekdays = [1]
+        store.data.holidays = []
+        let subject = Subject(name: "Netzwerktechnik", shortCode: "NT")
+        store.data.subjects = [subject]
+        store.data.lessons = [
+            Lesson(weekday: 1, startMinutes: 8 * 60, endMinutes: 9 * 60, subjectID: subject.id)
+        ]
+
+        var components = DateComponents()
+        components.year = 2026
+        components.month = 12
+        components.day = 7
+        components.hour = 18
+        let evening = Calendar.current.date(from: components)!
+
+        let next = store.nextSchoolDay(at: evening)
+        XCTAssertEqual(next, DateKit.startOfDay(DateKit.adding(days: 7, to: evening)))
+    }
 }
 
 final class CSVTests: XCTestCase {

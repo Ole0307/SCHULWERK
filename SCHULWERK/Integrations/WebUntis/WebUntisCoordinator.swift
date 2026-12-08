@@ -13,6 +13,9 @@ final class WebUntisCoordinator {
     private let apiFactory: WebUntisAPIFactory
 
     private(set) var isSyncing = false
+    /// Startzeit des laufenden Laufs – damit der Ladeindikator nicht durch
+    /// einen festhängenden Status dauerhaft sichtbar bleibt.
+    private(set) var syncStartedAt: Date?
     private(set) var isTesting = false
     private(set) var isSearchingSchools = false
     private(set) var hasStoredPassword = false
@@ -48,6 +51,14 @@ final class WebUntisCoordinator {
 
     var isConnected: Bool { state.isConnected && state.isConfigured }
 
+    /// Zugangsdaten sind vollständig eingetragen – unabhängig davon, ob die
+    /// letzte Anmeldung geklappt hat.
+    var hasCredentials: Bool { state.isConfigured }
+
+    /// Solange Zugangsdaten hinterlegt sind, bleiben die Verbindungsdetails
+    /// sichtbar – auch nach einem fehlgeschlagenen Lauf.
+    var showsConnectionDetails: Bool { state.hasStoredCredentials || isConnected }
+
     func updateState(_ mutate: (inout WebUntisState) -> Void) {
         var current = store.data.webUntis ?? WebUntisState()
         mutate(&current)
@@ -64,8 +75,32 @@ final class WebUntisCoordinator {
         state.credentialKey ?? currentSecretKey
     }
 
+    /// Automatische Läufe nur, wenn wirklich Zugangsdaten hinterlegt sind.
+    /// Sonst würde die App bei fehlendem Schlüsselbund-Eintrag endlos
+    /// fehlschlagen, statt den Nutzer einmalig zum Verbinden aufzufordern.
+    private var canSyncAutomatically: Bool {
+        state.isConfigured && (state.credentialKey != nil || state.isConnected)
+    }
+
     func refreshStoredPasswordState() {
-        hasStoredPassword = secrets.secret(for: currentSecretKey) != nil
+        // Ohne eingerichtete Verbindung gibt es nichts nachzuschlagen – und
+        // ohne diesen Guard würde der Schlüsselbund beim Start unnötig
+        // abgefragt (und könnte einen Systemdialog auslösen).
+        guard state.isConfigured else {
+            hasStoredPassword = false
+            return
+        }
+        let key = connectionSecretKey
+        let secrets = self.secrets
+        // Der Schlüsselbund kann bei gesperrtem Bildschirm blockieren. Die
+        // Abfrage darf deshalb niemals den App-Start oder die Oberfläche
+        // anhalten.
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let stored = secrets.secret(for: key) != nil
+            DispatchQueue.main.async {
+                self?.hasStoredPassword = stored
+            }
+        }
     }
 
     // MARK: - Lebenszyklus
@@ -78,11 +113,14 @@ final class WebUntisCoordinator {
         isBackgroundLoopRunning = true
         loopTask = Task { [weak self] in
             guard let self else { return }
-            if self.state.isConnected, self.state.syncOnLaunch {
+            if self.canSyncAutomatically, self.state.syncOnLaunch {
                 _ = await self.syncNow(manual: false)
             }
+            // Bewusst ruhiger als die reine Anzeigeaktualisierung: Ein Lauf
+            // alle paar Minuten genügt für den Stundenplan. Häufigere Läufe
+            // ließen den Ladeindikator fast permanent sichtbar werden.
             while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 45_000_000_000)
+                try? await Task.sleep(nanoseconds: 300_000_000_000)
                 guard !Task.isCancelled else { break }
                 await self.tick()
             }
@@ -96,7 +134,7 @@ final class WebUntisCoordinator {
     }
 
     func appDidBecomeActive() {
-        guard isConnected, state.autoSyncEnabled else { return }
+        guard canSyncAutomatically, state.autoSyncEnabled else { return }
         defer { lastTickAt = Date() }
         if let lastTickAt, Date().timeIntervalSince(lastTickAt) < 60 { return }
         if let next = state.nextSyncAt, next > Date() { return }
@@ -104,7 +142,7 @@ final class WebUntisCoordinator {
     }
 
     private func tick() async {
-        guard isConnected, state.autoSyncEnabled, !isSyncing else { return }
+        guard canSyncAutomatically, state.autoSyncEnabled, !isSyncing else { return }
         if let last = state.lastSyncAt, Date().timeIntervalSince(last) < 60 { return }
         if let next = state.nextSyncAt, next > Date() { return }
         _ = await syncNow(manual: false)
@@ -156,7 +194,7 @@ final class WebUntisCoordinator {
         defer { isTesting = false }
 
         do {
-            let credentials = try makeCredentials(password: password)
+            let credentials = try await makeCredentials(password: password)
             let client = try apiFactory(credentials)
             let session = try await client.authenticate()
 
@@ -205,7 +243,7 @@ final class WebUntisCoordinator {
     func connect(password: String) async -> Bool {
         guard !isSyncing else { return false }
         do {
-            var credentials = try makeCredentials(password: password)
+            var credentials = try await makeCredentials(password: password)
             guard let normalized = WebUntisServer.normalizedBaseURL(from: credentials.server) else {
                 throw WebUntisError.invalidServer
             }
@@ -233,7 +271,7 @@ final class WebUntisCoordinator {
             await client.logout()
 
             do {
-                try secrets.set(credentials.password, for: credentials.secretKey)
+                try await storeSecret(credentials.password, for: credentials.secretKey)
             } catch {
                 throw WebUntisError.server(error.localizedDescription)
             }
@@ -248,8 +286,12 @@ final class WebUntisCoordinator {
                 state.personType = session.personType
                 state.classID = session.classID
                 state.status = .ready
+                state.authenticatedAt = Date()
                 state.lastError = nil
                 state.lastErrorAt = nil
+                state.permissionNote = nil
+                state.permissionNotes = nil
+                state.syncWarnings = nil
             }
 
             let success = await syncNow(manual: true, force: true)
@@ -291,7 +333,10 @@ final class WebUntisCoordinator {
             state.credentialKey = nil
             state.lastError = nil
             state.lastErrorAt = nil
+            state.authenticatedAt = nil
             state.permissionNote = nil
+            state.permissionNotes = nil
+            state.syncWarnings = nil
         }
         lastActionMessage = "Verbindung getrennt"
         lastActionFailed = false
@@ -310,9 +355,12 @@ final class WebUntisCoordinator {
 
     @discardableResult
     func syncNow(manual: Bool, force: Bool = false) async -> Bool {
-        guard state.isConnected else {
+        // Bewusst `isConfigured` statt `isConnected`: Nach einer abgelaufenen
+        // Sitzung muss ein erneuter Versuch möglich sein, ohne Passwort neu
+        // einzugeben. Hinterlegte Zugangsdaten genügen.
+        guard state.isConfigured else {
             if manual {
-                lastActionMessage = "WebUntis ist nicht verbunden."
+                lastActionMessage = "WebUntis ist nicht eingerichtet."
                 lastActionFailed = true
             }
             return false
@@ -324,10 +372,8 @@ final class WebUntisCoordinator {
         lastManualAttemptAt = Date()
 
         let credentials: WebUntisCredentials
-        let client: any WebUntisAPI
         do {
-            credentials = try makeCredentials(password: nil)
-            client = try apiFactory(credentials)
+            credentials = try await makeCredentials(password: nil)
         } catch let error as WebUntisError {
             registerFailure(error)
             return false
@@ -337,43 +383,74 @@ final class WebUntisCoordinator {
         }
 
         isSyncing = true
+        syncStartedAt = Date()
         updateState { $0.status = .syncing }
-        defer { isSyncing = false }
-
-        do {
-            let session = try await client.authenticate()
-            let engine = WebUntisSyncEngine(api: client, store: store)
-            let outcome = try await engine.sync(session: session, now: Date())
-            await client.logout()
-            activeCredentials = credentials
-            api = client
-
-            updateState { state in
-                state.isConnected = true
-                state.status = .ready
-                state.lastError = nil
-                state.lastErrorAt = nil
-                if session.personID > 0 { state.personID = session.personID }
-                if session.personType > 0 { state.personType = session.personType }
-                if let classID = session.classID { state.classID = classID }
-            }
-
-            var message = "\(outcome.lessonsImported) Stunden · \(outcome.summary.changesFound) Änderungen"
-            if outcome.summary.newChanges > 0 {
-                message += " · \(outcome.summary.newChanges) neu"
-            }
-            lastActionMessage = message
-            lastActionFailed = false
-            return true
-        } catch let error as WebUntisError {
-            await client.logout()
-            registerFailure(error)
-            return false
-        } catch {
-            await client.logout()
-            registerFailure(.server(error.localizedDescription))
-            return false
+        defer {
+            isSyncing = false
+            syncStartedAt = nil
         }
+
+        // Läuft die Sitzung mitten im Lauf ab, wird die komplette
+        // Synchronisation mit einem frischen Client und einer neuen Anmeldung
+        // genau einmal wiederholt. Einzelne Anfragen wiederholt bereits der
+        // Client selbst.
+        for attempt in 0...1 {
+            var client: (any WebUntisAPI)?
+            WebUntisDiagnostics.log("sync → Lauf \(attempt + 1)/2")
+            do {
+                let newClient = try apiFactory(credentials)
+                client = newClient
+                let session = try await newClient.authenticate()
+                let engine = WebUntisSyncEngine(api: newClient, store: store)
+                let outcome = try await engine.sync(session: session, now: Date())
+                await newClient.logout()
+                activeCredentials = credentials
+                api = newClient
+
+                let now = Date()
+                updateState { state in
+                    state.isConnected = true
+                    state.status = .ready
+                    state.authenticatedAt = now
+                    state.lastError = nil
+                    state.lastErrorAt = nil
+                    if session.personID > 0 { state.personID = session.personID }
+                    if session.personType > 0 { state.personType = session.personType }
+                    if let classID = session.classID { state.classID = classID }
+                }
+
+                var message = "\(outcome.lessonsImported) Stunden · \(outcome.summary.changesFound) Änderungen"
+                if let exams = outcome.summary.examsImported {
+                    message += " · \(exams) Prüfungen"
+                }
+                if let absences = outcome.summary.absencesImported, absences > 0 {
+                    message += " · \(absences) Abwesenheiten"
+                }
+                if outcome.summary.newChanges > 0 {
+                    message += " · \(outcome.summary.newChanges) neu"
+                }
+                WebUntisDiagnostics.log("sync ✓ \(message)")
+                lastActionMessage = message
+                lastActionFailed = false
+                return true
+            } catch let error as WebUntisError {
+                WebUntisDiagnostics.log("sync ✕ Lauf \(attempt + 1): \(error.diagnosticName)")
+                await client?.logout()
+                if error.isSessionExpired, attempt == 0 {
+                    lastActionMessage = "Sitzung abgelaufen – neue Anmeldung läuft …"
+                    lastActionFailed = false
+                    continue
+                }
+                registerFailure(error)
+                return false
+            } catch {
+                WebUntisDiagnostics.log("sync ✕ Lauf \(attempt + 1): \(error.localizedDescription)")
+                await client?.logout()
+                registerFailure(.server(error.localizedDescription))
+                return false
+            }
+        }
+        return false
     }
 
     /// Entfernt ausschließlich synchronisierte Stundendaten. Manuelle Einträge,
@@ -381,6 +458,8 @@ final class WebUntisCoordinator {
     func removeSyncedData() {
         store.update { data in
             data.lessons.removeAll { $0.origin == .webUntis }
+            data.exams.removeAll { $0.origin == .webUntis }
+            data.attendance.removeAll { $0.origin == .webUntis }
             var state = data.webUntis ?? WebUntisState()
             state.changes = []
             state.changesSource = .notFetched
@@ -390,19 +469,31 @@ final class WebUntisCoordinator {
             state.lastSyncAt = nil
             state.lastError = nil
             state.lastErrorAt = nil
+            state.permissionNote = nil
+            state.permissionNotes = nil
+            state.syncWarnings = nil
             state.status = state.isConnected ? .ready : .notConfigured
             state.timetableWindowStart = nil
             state.timetableWindowEnd = nil
             state.timetableUpdatedAt = nil
+            state.examsUpdatedAt = nil
+            state.absencesUpdatedAt = nil
             data.webUntis = state
         }
-        lastActionMessage = "Synchronisierte Stunden entfernt"
+        lastActionMessage = "Synchronisierte Daten entfernt"
         lastActionFailed = false
+    }
+
+    /// Nur ein echter, nicht festhängender Lauf darf den Ladeindikator zeigen.
+    func syncIndicatorVisible(now: Date = Date()) -> Bool {
+        guard isSyncing else { return false }
+        guard let syncStartedAt else { return true }
+        return now.timeIntervalSince(syncStartedAt) < 180
     }
 
     // MARK: - Hilfen
 
-    private func makeCredentials(password explicitPassword: String?) throws -> WebUntisCredentials {
+    private func makeCredentials(password explicitPassword: String?) async throws -> WebUntisCredentials {
         let current = state
         guard current.isConfigured else { throw WebUntisError.notConfigured }
         guard let baseURL = WebUntisServer.normalizedBaseURL(from: current.server) else {
@@ -411,7 +502,7 @@ final class WebUntisCoordinator {
         let password: String
         if let explicitPassword, !explicitPassword.isEmpty {
             password = explicitPassword
-        } else if let stored = secrets.secret(for: connectionSecretKey) {
+        } else if let stored = await storedSecret(for: connectionSecretKey) {
             password = stored
         } else {
             throw WebUntisError.missingPassword
@@ -424,15 +515,48 @@ final class WebUntisCoordinator {
         )
     }
 
+    /// Schlüsselbundzugriffe können bei gesperrtem Schlüsselbund blockieren.
+    /// Deshalb laufen sie nie auf dem Main-Thread.
+    private func storedSecret(for key: String) async -> String? {
+        let secrets = self.secrets
+        return await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                continuation.resume(returning: secrets.secret(for: key))
+            }
+        }
+    }
+
+    private func storeSecret(_ value: String, for key: String) async throws {
+        let secrets = self.secrets
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            DispatchQueue.global(qos: .userInitiated).async {
+                do {
+                    try secrets.set(value, for: key)
+                    continuation.resume()
+                } catch {
+                    continuation.resume(throwing: error)
+                }
+            }
+        }
+    }
+
     private func registerFailure(_ error: WebUntisError) {
         let message = [error.errorDescription, error.recoverySuggestion]
             .compactMap { $0 }
             .joined(separator: " ")
         let now = Date()
+        let requiresNewLogin = error.isSessionIssue
         updateState { state in
             state.status = .failed
             state.lastError = message
             state.lastErrorAt = now
+            // Eine abgelaufene bzw. abgelehnte Sitzung bedeutet: Der Status ist
+            // nicht mehr „verbunden“, bis die Anmeldung wieder klappt.
+            if requiresNewLogin { state.isConnected = false }
+            if case .missingPassword = error {
+                state.credentialKey = nil
+                state.isConnected = false
+            }
             state.syncHistory.insert(
                 WebUntisSyncLogEntry(
                     date: now,

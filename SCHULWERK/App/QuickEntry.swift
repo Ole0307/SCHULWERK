@@ -446,97 +446,783 @@ struct QuickEntryView: View {
     }
 }
 
+// MARK: - Menüleisten-Assistent
+
+/// Der Unterricht, der gerade läuft – Grundlage für kontextbezogene Notizen.
+/// Bewusst außerhalb von SwiftUI, damit die Erkennung testbar bleibt.
+struct LessonContext: Equatable, Identifiable {
+    var lessonID: UUID
+    var subjectID: UUID
+    var subjectName: String
+    var subjectCode: String
+    var teacher: String
+    var room: String
+    var date: Date
+    var startMinutes: Int
+    var endMinutes: Int
+    var lessonNumber: Int
+    var lessonCount: Int
+
+    var id: UUID { lessonID }
+
+    var timeRange: String { "\(DateKit.time(startMinutes)) – \(DateKit.time(endMinutes))" }
+
+    var roomAndTime: String {
+        var parts: [String] = []
+        if !room.isEmpty { parts.append("Raum \(room)") }
+        parts.append(timeRange)
+        return parts.joined(separator: " · ")
+    }
+
+    var dateLabel: String { DateKit.format(date, choice: .ddMMyyyy) }
+
+    var smartContext: SmartEntryContext {
+        SmartEntryContext(
+            lessonID: lessonID,
+            subjectID: subjectID,
+            subjectName: subjectName,
+            room: room,
+            timeRange: timeRange,
+            date: date
+        )
+    }
+
+    var lessonLabel: String {
+        lessonCount > 1 ? "\(lessonNumber). Stunde von \(lessonCount)" : "Einzige Stunde"
+    }
+
+    /// Derzeit laufende, nicht ausgefallene Stunde des Tages.
+    static func current(store: SchoolStore, now: Date = Date()) -> LessonContext? {
+        let lessons = store.lessons(on: now).filter { $0.kind != .cancelled }
+        let minute = DateKit.minutesOfDay(now)
+        guard let index = lessons.firstIndex(where: { $0.startMinutes <= minute && minute < $0.endMinutes }) else {
+            return nil
+        }
+        let lesson = lessons[index]
+        return LessonContext(
+            lessonID: lesson.id,
+            subjectID: lesson.subjectID,
+            subjectName: store.subjectName(lesson.subjectID),
+            subjectCode: store.subjectCode(lesson.subjectID),
+            teacher: store.teacherName(lesson.teacherID),
+            room: lesson.room,
+            date: DateKit.startOfDay(now),
+            startMinutes: lesson.startMinutes,
+            endMinutes: lesson.endMinutes,
+            lessonNumber: index + 1,
+            lessonCount: lessons.count
+        )
+    }
+}
+
+enum QuickNoteKind: String, CaseIterable, Identifiable {
+    case note, task
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .note: return "Notiz"
+        case .task: return "Aufgabe"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .note: return "note.text"
+        case .task: return "checklist"
+        }
+    }
+}
+
+/// Eingabezustand der Menüleisten-Schnellnotiz.
+struct QuickNoteDraft: Equatable {
+    var kind: QuickNoteKind = .note
+    var text = ""
+    var subjectID: UUID?
+    var category: NoteCategory = .note
+    var includeDate = true
+    var date = Date()
+    var linkLesson = true
+}
+
+enum QuickNoteOutcome {
+    case note(Note)
+    case task(Assignment)
+}
+
+/// Speichert Schnellnotizen und -aufgaben aus der Menüleiste. Bewusst
+/// außerhalb der View, damit der Speichervorgang ohne UI getestet werden kann.
+enum MenuBarQuickNote {
+    /// Kompatibler Einstieg für einfache Notizen (bestehende Tests).
+    @discardableResult
+    static func save(text: String, subjectID: UUID?, date: Date?, in store: SchoolStore) -> Note? {
+        var draft = QuickNoteDraft()
+        draft.text = text
+        draft.subjectID = subjectID
+        draft.includeDate = date != nil
+        draft.date = date ?? Date()
+        guard case .note(let note)? = save(draft: draft, context: nil, in: store) else { return nil }
+        return note
+    }
+
+    @discardableResult
+    static func save(
+        draft: QuickNoteDraft,
+        context: LessonContext?,
+        now: Date = Date(),
+        in store: SchoolStore
+    ) -> QuickNoteOutcome? {
+        let trimmed = draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        let firstLine = trimmed.split(separator: "\n", maxSplits: 1).first.map(String.init) ?? trimmed
+        let title = String(firstLine.prefix(90))
+        let linkedLesson = draft.linkLesson ? context : nil
+        let date = draft.includeDate ? DateKit.startOfDay(draft.date) : nil
+
+        switch draft.kind {
+        case .task:
+            var assignment = Assignment(
+                title: title,
+                details: trimmed,
+                kind: .task,
+                subjectID: draft.subjectID,
+                dueDate: date,
+                priority: .medium
+            )
+            assignment.estimatedMinutes = 0
+            store.upsert(assignment, in: \.assignments)
+            store.log("Aufgabe „\(title)“ aus der Menüleiste angelegt", symbol: "checklist")
+            store.saveImmediately()
+            return .task(assignment)
+
+        case .note:
+            let note = Note(
+                title: title,
+                body: trimmed,
+                subjectID: draft.subjectID,
+                date: date,
+                category: draft.category,
+                lessonID: linkedLesson?.lessonID,
+                lessonContext: linkedLesson.map { "\($0.subjectName) · \($0.roomAndTime)" } ?? ""
+            )
+            store.upsert(note, in: \.notes)
+            store.log("Notiz „\(title)“ aus der Menüleiste angelegt", symbol: "note.text")
+            store.saveImmediately()
+            return .note(note)
+        }
+    }
+}
+
+/// Kompaktes Eingabefenster im Menüleisten-Popup – ohne zusätzliche Navigation.
+struct QuickNoteComposer: View {
+    @Environment(SchoolStore.self) private var store
+    @Binding var draft: QuickNoteDraft
+    let context: LessonContext?
+    var onSave: () -> Void
+    var onCancel: () -> Void
+
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let context {
+                contextCard(context)
+            }
+
+            TextField("Aufgabe, Inhalt oder Hinweis …", text: $draft.text, axis: .vertical)
+                .textFieldStyle(.plain)
+                .font(SWFont.caption)
+                .lineLimit(3...6)
+                .padding(7)
+                .background(Color.swSurfaceAlt, in: RoundedRectangle(cornerRadius: SWRadius.sm, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: SWRadius.sm, style: .continuous)
+                        .strokeBorder(Color.swStroke)
+                )
+                .focused($focused)
+
+            HStack(spacing: 5) {
+                Picker("Fach", selection: $draft.subjectID) {
+                    Text("Kein Fach").tag(UUID?.none)
+                    ForEach(store.sortedSubjects) { subject in
+                        Text(subject.name).tag(UUID?.some(subject.id))
+                    }
+                }
+                .labelsHidden()
+                .frame(maxWidth: draft.kind == .note ? 138 : .infinity)
+
+                if draft.kind == .note {
+                    Picker("Kategorie", selection: $draft.category) {
+                        ForEach(NoteCategory.allCases) { category in
+                            Text(category.title).tag(category)
+                        }
+                    }
+                    .labelsHidden()
+                    .frame(maxWidth: .infinity)
+                }
+            }
+
+            HStack(spacing: 6) {
+                Picker("Art", selection: $draft.kind) {
+                    ForEach(QuickNoteKind.allCases) { kind in
+                        Text(kind.title).tag(kind)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .frame(width: 118)
+
+                Toggle("Datum", isOn: $draft.includeDate)
+                    .toggleStyle(.checkbox)
+                    .font(.system(size: 10))
+
+                if draft.includeDate {
+                    DatePicker("", selection: $draft.date, displayedComponents: .date)
+                        .labelsHidden()
+                        .datePickerStyle(.compact)
+                }
+                Spacer(minLength: 0)
+            }
+
+            HStack(spacing: 6) {
+                Spacer(minLength: 0)
+                Button("Abbrechen", action: onCancel)
+                    .buttonStyle(.link)
+                    .font(SWFont.tiny)
+                Button(draft.kind == .task ? "Aufgabe anlegen" : "Speichern", action: onSave)
+                    .buttonStyle(SWPrimaryButtonStyle(tint: store.accentColor))
+                    .disabled(draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+        }
+        .padding(8)
+        .background(Color.swInset, in: RoundedRectangle(cornerRadius: SWRadius.sm, style: .continuous))
+        .onAppear { focused = true }
+        .onChange(of: draft.subjectID) { _, newValue in
+            guard let context else { return }
+            draft.linkLesson = newValue == context.subjectID
+        }
+        .onChange(of: draft.kind) { _, newValue in
+            if newValue == .task { draft.category = .task } else if draft.category == .task { draft.category = .note }
+        }
+    }
+
+    private func contextCard(_ context: LessonContext) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: "play.circle.fill")
+                .font(.system(size: 9, weight: .semibold))
+                .foregroundStyle(store.accentColor)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(context.subjectName)
+                    .font(.system(size: 11, weight: .semibold))
+                    .lineLimit(1)
+                Text("\(context.roomAndTime) · \(context.dateLabel)")
+                    .font(.system(size: 9))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 2)
+            if draft.kind == .note {
+                Toggle("Stunde", isOn: $draft.linkLesson)
+                    .toggleStyle(.checkbox)
+                    .font(.system(size: 9))
+                    .help("Notiz mit dieser Unterrichtsstunde verknüpfen")
+            }
+        }
+        .padding(6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(store.accentColor.opacity(0.07), in: RoundedRectangle(cornerRadius: SWRadius.sm, style: .continuous))
+    }
+}
+
 struct MenuBarView: View {
     @Environment(SchoolStore.self) private var store
     @Environment(AppState.self) private var app
+    @Environment(WebUntisCoordinator.self) private var webUntis
     @Environment(\.openWindow) private var openWindow
 
+    /// Dauerhaft sichtbare intelligente Eingabe. Die Schnellaktionen ersetzen
+    /// nur den Einstieg (Typ/Fach/Datum), nie den Parser.
+    @State private var quickNoteDraft = SmartEntryDraft()
+
     var body: some View {
-        VStack(alignment: .leading, spacing: SWSpacing.sm) {
-            HStack {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("SCHULWERK")
-                        .font(.system(size: 10, weight: .bold))
-                        .tracking(0.8)
-                        .foregroundStyle(.secondary)
-                    Text(store.data.student.displayName)
-                        .font(SWFont.bodyStrong)
-                }
-                Spacer()
-                SWRing(progress: store.trainingProgress, tint: store.accentColor, lineWidth: 4)
-                    .frame(width: 30, height: 30)
+        TimelineView(.periodic(from: .now, by: 30)) { context in
+            content(now: context.date)
+        }
+        .padding(SWSpacing.md)
+        .frame(width: 364)
+        .onAppear {
+            WindowBridge.shared.openMainWindow = { openWindow(id: "main") }
+            WindowBridge.shared.openQuickEntry = { openWindow(id: "quickEntry") }
+            applyMenuBarSeed()
+        }
+        .onChange(of: app.menuBarInputSeed) { _, _ in applyMenuBarSeed() }
+        .onReceive(NotificationCenter.default.publisher(for: .swTestCommitMenuBar)) { _ in
+            saveQuickNote(quickNoteDraft)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .swTestOpenMain)) { _ in
+            MenuBarAutomation.log("SWSW openMain received")
+            openMain()
+        }
+    }
+
+    private func applyMenuBarSeed() {
+        guard let seed = app.menuBarInputSeed else { return }
+        quickNoteDraft = SmartEntryDraft()
+        quickNoteDraft.rawInput = seed
+        app.menuBarInputSeed = nil
+    }
+
+    /// Bewusst ohne `ScrollView`: Ein `MenuBarExtra` im `.window`-Stil misst
+    /// seine Höhe am idealen Inhalt. Eine ScrollView hat keine eigene ideale
+    /// Höhe und kollabierte dadurch auf 0 – das Popup zeigte nur den leeren
+    /// Rahmen. Der Inhalt ist begrenzt (maximal drei Änderungen, zwei
+    /// Aufgaben) und wächst mit Schnellnotiz und Vertretungen dynamisch mit.
+    private func content(now: Date) -> some View {
+        let status = MenuBarTimeline.build(store: store, now: now)
+        let context = LessonContext.current(store: store, now: now)
+        return VStack(alignment: .leading, spacing: SWSpacing.sm) {
+            header
+            phaseCard(status.phase, now: now)
+
+            if status.hasChanges {
+                changesSection(status.changes)
             }
 
-            Divider()
+            quickAccess
+            quickNoteSection(context: context)
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Nächster Berufsschultag")
+            Divider()
+            footer
+        }
+        .padding(.bottom, 2)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: - Kopf
+
+    private var header: some View {
+        HStack(spacing: SWSpacing.xs) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text("SCHULWERK")
+                    .font(.system(size: 10, weight: .bold))
+                    .tracking(0.8)
+                    .foregroundStyle(.secondary)
+                Text(store.data.student.displayName)
+                    .font(SWFont.bodyStrong)
+            }
+            Spacer(minLength: SWSpacing.xs)
+            if store.effectiveAppBehavior.showSyncStatus {
+                MenuBarSyncIndicator()
+            }
+            SWRing(progress: store.trainingProgress, tint: store.accentColor, lineWidth: 4)
+                .frame(width: 28, height: 28)
+        }
+    }
+
+    // MARK: - Aktueller Zustand
+
+    private func phaseCard(_ phase: MenuBarPhase, now: Date) -> some View {
+        let tint = phaseTint(phase)
+        return VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 5) {
+                Image(systemName: phase.symbol)
+                    .font(.system(size: 10, weight: .bold))
+                Text(phase.eyebrow)
+                    .font(.system(size: 9, weight: .bold))
+                    .tracking(0.6)
+                Spacer()
+                if case .inLesson(let current, _) = phase {
+                    Text("\(remainingMinutes(of: current, now: now)) Min. übrig")
+                        .font(SWFont.tiny)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .foregroundStyle(tint)
+
+            Text(phase.headline(now: now))
+                .font(.system(size: 17, weight: .bold))
+                .foregroundStyle(.primary)
+                .lineLimit(2)
+
+            Text(phase.detail)
+                .font(SWFont.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if case .inLesson(let current, _) = phase {
+                GeometryReader { proxy in
+                    let total = max(1, current.end.timeIntervalSince(current.start))
+                    let elapsed = min(total, max(0, now.timeIntervalSince(current.start)))
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(tint.opacity(0.16))
+                        Capsule().fill(tint).frame(width: proxy.size.width * elapsed / total)
+                    }
+                }
+                .frame(height: 4)
+                .padding(.top, 2)
+            }
+
+            if let next = phase.nextLesson, !phase.showsNextInline {
+                HStack(spacing: 5) {
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(.tertiary)
+                    Text("Danach: \(next.subject)")
+                        .font(SWFont.caption) + Text(next.room.isEmpty ? "" : " · Raum \(next.room)")
+                        .font(SWFont.caption)
+                    Text(next.timeRange)
+                        .font(SWFont.tiny)
+                        .foregroundStyle(.tertiary)
+                }
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            }
+        }
+        .padding(11)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tint.opacity(0.08), in: RoundedRectangle(cornerRadius: SWRadius.md, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: SWRadius.md, style: .continuous)
+                .strokeBorder(tint.opacity(0.18), lineWidth: 1)
+        )
+    }
+
+    private func remainingMinutes(of lesson: MenuBarLesson, now: Date) -> Int {
+        max(0, Int(ceil(lesson.end.timeIntervalSince(now) / 60)))
+    }
+
+    private func phaseTint(_ phase: MenuBarPhase) -> Color {
+        switch phase {
+        case .inLesson: return store.accentColor
+        case .breakUntil, .beforeSchool: return .teal
+        case .finished: return .indigo
+        case .noLessonsToday: return .secondary
+        case .noSchool: return .orange
+        }
+    }
+
+    // MARK: - Vertretungen
+
+    private func changesSection(_ changes: [WebUntisChange]) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack {
+                Text("Heute geändert")
                     .font(SWFont.tiny)
                     .foregroundStyle(.secondary)
-                if let next = store.nextSchoolDay {
-                    Text(DateKit.format(next, choice: .longGerman))
-                        .font(SWFont.bodyStrong)
-                    Text(daysLabel(for: next))
-                        .font(SWFont.caption)
-                        .foregroundStyle(.secondary)
-                    let lessons = store.lessons(on: next)
-                    if !lessons.isEmpty {
-                        Text("\(lessons.count) Stunden · ab \(DateKit.time(lessons[0].startMinutes)) · \(store.subjectName(lessons[0].subjectID))")
-                            .font(SWFont.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    } else {
-                        Text("Keine Stunden eingetragen")
-                            .font(SWFont.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                } else {
-                    Text("Keine Schultage konfiguriert")
-                        .font(SWFont.caption)
-                        .foregroundStyle(.secondary)
+                Spacer()
+                Button("Alle") {
+                    app.section = .substitutions
+                    openMain()
                 }
+                .buttonStyle(.link)
+                .font(SWFont.tiny)
             }
-
-            if !store.openAssignments.isEmpty {
-                Divider()
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text("Offene Aufgaben")
-                            .font(SWFont.tiny)
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        Text("\(store.openAssignments.count)")
-                            .font(SWFont.tiny)
-                            .foregroundStyle(.secondary)
-                    }
-                    ForEach(store.openAssignments.prefix(3)) { task in
-                        HStack(spacing: 5) {
-                            Image(systemName: task.isOverdue ? "exclamationmark.circle.fill" : "circle")
-                                .font(.system(size: 9))
-                                .foregroundStyle(task.isOverdue ? Color.red : Color.secondary)
-                            Text(task.title)
+            ForEach(changes.prefix(3)) { change in
+                HStack(alignment: .top, spacing: 6) {
+                    Image(systemName: change.kind.symbol)
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(change.kind.menuTint)
+                        .frame(width: 14)
+                    VStack(alignment: .leading, spacing: 1) {
+                        HStack(spacing: 4) {
+                            Text(change.headline)
                                 .font(SWFont.caption)
-                                .lineLimit(1)
-                            Spacer()
-                            if let due = task.dueDate {
-                                Text(DateKit.relativeShort(due))
-                                    .font(SWFont.tiny)
-                                    .foregroundStyle(.tertiary)
+                                .lineLimit(2)
+                            if change.isNew {
+                                Text("NEU")
+                                    .font(.system(size: 8, weight: .bold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 4)
+                                    .padding(.vertical, 1)
+                                    .background(change.kind.menuTint, in: Capsule())
                             }
                         }
+                        Text("\(change.timeRange) · \(change.detail.isEmpty ? change.kind.title : change.detail)")
+                            .font(SWFont.tiny)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
                     }
+                    Spacer(minLength: 0)
                 }
+                .padding(6)
+                .background(change.kind.menuTint.opacity(0.07), in: RoundedRectangle(cornerRadius: SWRadius.sm, style: .continuous))
+            }
+        }
+    }
+
+    // MARK: - Schnellzugriff
+
+    private var quickAccess: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let exam = store.upcomingExams.first {
+                Button {
+                    app.section = .exams
+                    openMain()
+                } label: {
+                    quickRow(
+                        symbol: "doc.text.fill",
+                        tint: .pink,
+                        title: exam.title,
+                        detail: "\(DateKit.relativeShort(exam.date)) · \(store.subjectName(exam.subjectID))"
+                    )
+                }
+                .buttonStyle(.plain)
             }
 
+            ForEach(store.openAssignments.prefix(2)) { task in
+                Button {
+                    app.section = .tasks
+                    openMain()
+                } label: {
+                    quickRow(
+                        symbol: task.isOverdue ? "exclamationmark.circle.fill" : "circle",
+                        tint: task.isOverdue ? .red : .blue,
+                        title: task.title,
+                        detail: task.dueDate.map { DateKit.relativeShort($0) } ?? "Ohne Termin"
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+
+            if store.upcomingExams.isEmpty && store.openAssignments.isEmpty {
+                Text("Keine offenen Aufgaben oder Prüfungen.")
+                    .font(SWFont.tiny)
+                    .foregroundStyle(.tertiary)
+                    .padding(.vertical, 2)
+            }
+        }
+    }
+
+    private func quickRow(symbol: String, tint: Color, title: String, detail: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: symbol)
+                .font(.system(size: 9, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 13)
+            Text(title)
+                .font(SWFont.caption)
+                .lineLimit(1)
+            Spacer(minLength: 4)
+            Text(detail)
+                .font(SWFont.tiny)
+                .foregroundStyle(.tertiary)
+                .lineLimit(1)
+        }
+        .padding(.vertical, 3)
+        .contentShape(Rectangle())
+    }
+
+    // MARK: - Schnellnotiz
+
+    private func quickNoteSection(context: LessonContext?) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 5) {
+                Image(systemName: "sparkles")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(store.accentColor)
+                Text("SCHNELLEINGABE")
+                    .font(.system(size: 9, weight: .bold))
+                    .tracking(0.6)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                if let context {
+                    contextMenu(context)
+                }
+                Text("⏎")
+                    .font(SWFont.tiny)
+                    .foregroundStyle(.tertiary)
+                    .help("Eingabe mit Return anlegen")
+            }
+
+            SmartMenuBarComposer(
+                draft: $quickNoteDraft,
+                context: context?.smartContext,
+                onSave: { saveQuickNote(quickNoteDraft) },
+                onCancel: { resetComposer(context: context) }
+            )
+
+            HStack(spacing: 5) {
+                quickActionButton(
+                    title: context.map { $0.subjectCode.isEmpty ? $0.subjectName : $0.subjectCode } ?? "Fachnotiz",
+                    symbol: "book.closed",
+                    isProminent: context != nil,
+                    action: { openComposer(kind: .note, category: .note, context: context) }
+                )
+                .keyboardShortcut("n", modifiers: [.command, .shift])
+                .help(context.map { "Notiz zu \($0.subjectName)" } ?? "Notiz zu einem Fach")
+
+                quickActionButton(
+                    title: "Allgemein",
+                    symbol: "tray",
+                    isProminent: false,
+                    action: { openComposer(kind: .note, category: .note, context: nil) }
+                )
+                .help("Allgemeine Notiz ohne Fachbezug")
+
+                quickActionButton(
+                    title: "Aufgabe",
+                    symbol: "checklist",
+                    isProminent: false,
+                    action: { openComposer(kind: .task, category: .task, context: context) }
+                )
+                .help("Aufgabe aus dem aktuellen Unterricht anlegen")
+            }
+        }
+    }
+
+    private func quickActionButton(
+        title: String,
+        symbol: String,
+        isProminent: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: symbol)
+                    .font(.system(size: 9, weight: .semibold))
+                Text(title)
+                    .font(.system(size: 10, weight: .medium))
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 5)
+            .foregroundStyle(isProminent ? Color.white : Color.primary)
+            .background(isProminent ? store.accentColor : Color.swSurface, in: Capsule())
+            .overlay(Capsule().strokeBorder(isProminent ? Color.clear : Color.swStroke, lineWidth: 1))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func contextMenu(_ context: LessonContext) -> some View {
+        Menu {
+            Button("Notiz zu \(context.subjectName)") {
+                openComposer(kind: .note, category: .note, context: context)
+            }
+            Button("Aufgabe zu \(context.subjectName)") {
+                openComposer(kind: .task, category: .task, context: context)
+            }
             Divider()
+            Button("Unterrichtsinhalt dokumentieren") {
+                openComposer(kind: .note, category: .content, context: context)
+            }
+            Button("Prüfungsstoff vormerken") {
+                openComposer(kind: .note, category: .examPreparation, context: context)
+            }
+            Divider()
+            Button("Fachnotizen öffnen") {
+                openSubjectNotes(context)
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.secondary)
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Aktionen zum laufenden Unterricht")
+    }
+
+    private func openComposer(kind: QuickNoteKind, category: NoteCategory, context: LessonContext?) {
+        quickNoteDraft = seededDraft(
+            kind: kind == .task ? .task : category.smartKind,
+            category: category,
+            context: context
+        )
+    }
+
+    private func seededDraft(
+        kind: SmartEntryKind,
+        category: NoteCategory,
+        context: LessonContext?
+    ) -> SmartEntryDraft {
+        var draft = SmartEntryDraft()
+        draft.kind = kind
+        draft.noteCategory = category
+        if let context {
+            draft.subjectID = context.subjectID
+            draft.subjectName = store.subjectName(context.subjectID)
+            draft.date = DateKit.startOfDay(Date())
+            draft.lessonID = context.lessonID
+            draft.lessonContextText = "\(context.subjectName) · \(context.roomAndTime)"
+        } else if kind == .task {
+            draft.date = DateKit.startOfDay(Date())
+        }
+        return draft
+    }
+
+    private func resetComposer(context: LessonContext?) {
+        quickNoteDraft = seededDraft(kind: .note, category: .note, context: context)
+    }
+
+    private func saveQuickNote(_ draft: SmartEntryDraft) {
+        guard draft.canSave, let result = SmartEntryCommitter.save(draft, in: store) else { return }
+        if result.isDuplicate {
+            app.showToast("Bereits vorhanden", symbol: "checkmark.circle")
+        } else {
+            app.showToast("\(draft.kind.title) angelegt", symbol: draft.kind.symbol)
+        }
+        if draft.kind.isNoteLike {
+            app.notesSubjectFilter = draft.subjectID
+            app.selectedNoteID = result.id
+        }
+        NotificationCenterService.shared.reschedule(store: store)
+        store.saveImmediately()
+        resetComposer(context: LessonContext.current(store: store))
+    }
+
+    private func openSubjectNotes(_ context: LessonContext) {
+        app.notesSubjectFilter = context.subjectID
+        app.selectedNoteID = nil
+        app.section = .notes
+        openMain()
+    }
+
+    // MARK: - Fußzeile
+
+    private var footer: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            if store.effectiveAppBehavior.backgroundMode {
+                HStack(spacing: 4) {
+                    Image(systemName: "menubar.rectangle")
+                        .font(.system(size: 8, weight: .semibold))
+                    Text("SCHULWERK läuft im Hintergrund.")
+                        .font(.system(size: 9))
+                }
+                .foregroundStyle(.tertiary)
+            }
 
             HStack(spacing: SWSpacing.xs) {
                 Button {
                     openMain()
                 } label: {
-                    Label("Öffnen", systemImage: "macwindow")
+                    Label("SCHULWERK öffnen", systemImage: "macwindow")
                 }
                 .buttonStyle(SWSecondaryButtonStyle())
+
+                Spacer(minLength: 0)
+
+                Menu {
+                    Button("Einstellungen …") {
+                        app.section = .settings
+                        openMain()
+                    }
+                    Divider()
+                    Button("SCHULWERK beenden", role: .destructive) {
+                        NSApp.terminate(nil)
+                    }
+                } label: {
+                    Image(systemName: "power")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 4)
+                }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help("Einstellungen oder SCHULWERK beenden")
 
                 Button {
                     openWindow(id: "quickEntry")
@@ -547,22 +1233,128 @@ struct MenuBarView: View {
                 .buttonStyle(SWPrimaryButtonStyle(tint: store.accentColor))
             }
         }
-        .padding(SWSpacing.md)
-        .frame(width: 320)
-    }
-
-    private func daysLabel(for date: Date) -> String {
-        let days = DateKit.daysBetween(Date(), date)
-        switch days {
-        case 0: return "Heute"
-        case 1: return "Morgen"
-        default: return "in \(days) Tagen"
-        }
     }
 
     private func openMain() {
-        app.section = .dashboard
         openWindow(id: "main")
         NSApp.activate(ignoringOtherApps: true)
+    }
+}
+
+/// Zeigt ausschließlich während eines echten, nicht festhängenden Laufs einen
+/// Ladeindikator. Als eigene View beobachtet sie `isSyncing` direkt – vorher
+/// blieb der Indikator bis zum nächsten 30-Sekunden-Tick sichtbar.
+private struct MenuBarSyncIndicator: View {
+    @Environment(WebUntisCoordinator.self) private var webUntis
+
+    var body: some View {
+        Group {
+            if webUntis.isSyncing {
+                TimelineView(.periodic(from: .now, by: 15)) { _ in
+                    if webUntis.syncIndicatorVisible() {
+                        ProgressView()
+                            .controlSize(.mini)
+                            .help("WebUntis wird synchronisiert")
+                    }
+                }
+            } else if webUntis.isConnected {
+                Button {
+                    Task { _ = await webUntis.syncNow(manual: true) }
+                } label: {
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .help("WebUntis jetzt synchronisieren")
+            }
+        }
+    }
+}
+
+private extension MenuBarPhase {
+    var symbol: String {
+        switch self {
+        case .inLesson: return "play.circle.fill"
+        case .breakUntil: return "cup.and.saucer.fill"
+        case .beforeSchool: return "clock.fill"
+        case .finished: return "checkmark.seal.fill"
+        case .noLessonsToday: return "calendar"
+        case .noSchool: return "sun.max.fill"
+        }
+    }
+
+    var eyebrow: String {
+        switch self {
+        case .inLesson: return "JETZT"
+        case .breakUntil: return "PAUSE"
+        case .beforeSchool: return "HEUTE"
+        case .finished: return "FEIERABEND"
+        case .noLessonsToday: return "HEUTE"
+        case .noSchool: return "SCHULFREI"
+        }
+    }
+
+    func headline(now: Date) -> String {
+        switch self {
+        case .inLesson(let current, _):
+            return current.subject
+        case .breakUntil(let until, _):
+            return "Pause bis \(DateKit.time(DateKit.minutesOfDay(until)))"
+        case .beforeSchool(let next):
+            let minutes = max(0, Int(ceil(next.start.timeIntervalSince(now) / 60)))
+            return minutes <= 30
+                ? "Beginnt bald: \(next.subject)"
+                : "Unterricht ab \(DateKit.time(next.startMinutes))"
+        case .finished:
+            return "Feierabend für heute"
+        case .noLessonsToday:
+            return "Heute kein Unterricht"
+        case .noSchool:
+            return "Kein Schultag"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .inLesson(let current, _):
+            var parts: [String] = []
+            if !current.room.isEmpty { parts.append("Raum \(current.room)") }
+            if !current.teacher.isEmpty, current.teacher != "–" { parts.append(current.teacher) }
+            parts.append(current.timeRange)
+            return parts.joined(separator: " · ")
+        case .breakUntil(_, let next):
+            guard let next else { return "Gleich geht es weiter." }
+            return "Als Nächstes: \(next.subject)\(next.room.isEmpty ? "" : " – Raum \(next.room)") · \(next.timeRange)"
+        case .beforeSchool(let next):
+            var parts: [String] = []
+            if !next.room.isEmpty { parts.append("Raum \(next.room)") }
+            parts.append(next.timeRange)
+            return parts.joined(separator: " · ")
+        case .finished(_, let nextLesson), .noLessonsToday(_, let nextLesson), .noSchool(_, let nextLesson):
+            guard let nextLesson else { return "Kein weiterer Unterricht eingetragen." }
+            let day = nextLesson.start
+            return "Nächster Unterricht: \(DateKit.format(day, choice: .longGerman)) · \(DateKit.time(nextLesson.startMinutes)) · \(nextLesson.subject)"
+        }
+    }
+
+    var showsNextInline: Bool {
+        if case .breakUntil = self { return true }
+        if case .inLesson = self { return false }
+        return true
+    }
+}
+
+private extension WebUntisChangeKind {
+    var menuTint: Color {
+        switch self {
+        case .cancelled: return .red
+        case .roomChange: return .orange
+        case .teacherChange: return .purple
+        case .shift: return .yellow
+        case .added: return .green
+        case .exam: return .pink
+        case .substitution, .other: return .blue
+        }
     }
 }

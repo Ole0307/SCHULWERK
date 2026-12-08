@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-// MARK: - Schule & Halbjahre
+// MARK: - Schule & Ausbildung
 
 struct SettingsSchoolSection: View {
     @Environment(SchoolStore.self) private var store
@@ -36,9 +36,64 @@ struct SettingsSchoolSection: View {
                 }
             }
 
+            SWCard("Ausbildung & Lehrjahre", symbol: "flag.checkered", tint: .green) {
+                VStack(alignment: .leading, spacing: SWSpacing.sm) {
+                    SettingsFieldRow("Ausbildungsbeginn", note: "Daraus werden die Lehrjahre automatisch berechnet.") {
+                        DatePicker("", selection: trainingStartBinding, displayedComponents: .date)
+                            .labelsHidden()
+                    }
+                    Divider().opacity(0.5)
+                    SettingsFieldRow("Ausbildungsdauer", note: "Regelausbildung: drei Lehrjahre.") {
+                        Picker("Ausbildungsdauer", selection: trainingYearsBinding) {
+                            ForEach(1...5, id: \.self) { years in
+                                Text(years == 1 ? "1 Jahr" : "\(years) Jahre").tag(years)
+                            }
+                        }
+                        .labelsHidden()
+                        .frame(width: 130)
+                    }
+                    Divider().opacity(0.5)
+                    VStack(alignment: .leading, spacing: 5) {
+                        ForEach(store.trainingYears) { year in
+                            HStack(spacing: SWSpacing.xs) {
+                                SWBadge(
+                                    text: year.shortName,
+                                    tint: year.index == store.activeTrainingYear?.index ? .green : .secondary,
+                                    filled: year.index == store.activeTrainingYear?.index
+                                )
+                                Text("\(DateKit.format(year.start)) – \(DateKit.format(year.end))")
+                                    .font(SWFont.caption)
+                                    .foregroundStyle(.secondary)
+                                Spacer()
+                                Text(year.contains(Date()) ? "läuft" : (year.end < Date() ? "abgeschlossen" : "geplant"))
+                                    .font(SWFont.tiny)
+                                    .foregroundStyle(.tertiary)
+                            }
+                        }
+                    }
+                    SettingsExplanation(
+                        symbol: "calendar.badge.clock",
+                        text: "Jedes Lehrjahr beginnt am Jahrestag des Ausbildungsbeginns. Berufsschulhalbjahre sind davon getrennt und nur für die Stundenplan-Ordung optional."
+                    )
+                }
+            }
+
             SWCard("Berufsschultage", symbol: "calendar.day.timeline.left", tint: .teal) {
                 VStack(alignment: .leading, spacing: SWSpacing.sm) {
-                    Text("An welchen Wochentagen findet Berufsschule statt?")
+                    SettingsFieldRow("Quelle", note: "Bei verbundenem WebUntis ist der Stundenplan maßgeblich.") {
+                        Picker("Quelle", selection: schoolDaySourceBinding) {
+                            ForEach(SchoolDaySource.allCases) { source in
+                                Text(source.title).tag(source)
+                            }
+                        }
+                        .labelsHidden()
+                        .frame(width: 250)
+                    }
+                    Text(store.data.settings.effectiveSchoolDaySource.explanation)
+                        .font(SWFont.caption)
+                        .foregroundStyle(.secondary)
+                    Divider().opacity(0.5)
+                    Text("Optionale feste Wochentage")
                         .font(SWFont.secondary)
                         .foregroundStyle(.secondary)
                     HStack(spacing: SWSpacing.xs) {
@@ -46,9 +101,16 @@ struct SettingsSchoolSection: View {
                             weekdayButton(day)
                         }
                     }
+                    .disabled(store.usesSyncedTimetable)
+                    .opacity(store.usesSyncedTimetable ? 0.45 : 1)
                     Text("Aktuell: \(store.schoolDayLabel)")
                         .font(SWFont.caption)
                         .foregroundStyle(.secondary)
+                    if store.usesSyncedTimetable {
+                        Text("Aus WebUntis: \(store.upcomingSchoolBlocks.count) kommende Blöcke, \(store.schoolDayCount(from: Date(), to: DateKit.adding(days: 120, to: Date()))) Schultage in den nächsten 120 Tagen.")
+                            .font(SWFont.caption)
+                            .foregroundStyle(.teal)
+                    }
                     SettingsExplanation(
                         symbol: "beach.umbrella.fill",
                         text: "Ferien und Feiertage werden separat unter „Ferien & Feiertage“ verwaltet und bei der nächsten Schulstunde berücksichtigt."
@@ -83,10 +145,10 @@ struct SettingsSchoolSection: View {
                 }
             }
 
-            SWCard("Halbjahre", symbol: "calendar.badge.clock", tint: .purple) {
+            SWCard("Berufsschulhalbjahre", symbol: "calendar.badge.clock", tint: .purple) {
                 VStack(alignment: .leading, spacing: SWSpacing.sm) {
-                    SettingsFieldRow("Aktives Halbjahr", note: "Filtert Stundenplan, Noten und Statistiken.") {
-                        Picker("Aktives Halbjahr", selection: $store.data.settings.activeTermID) {
+                    SettingsFieldRow("Aktives Berufsschulhalbjahr", note: "Optional: filtert den Stundenplan, etwa zum Halbjahreszeugnis.") {
+                        Picker("Aktives Berufsschulhalbjahr", selection: $store.data.settings.activeTermID) {
                             Text("Keines").tag(UUID?.none)
                             ForEach(store.sortedTerms) { term in
                                 Text(term.name).tag(UUID?.some(term.id))
@@ -100,9 +162,9 @@ struct SettingsSchoolSection: View {
                     if store.sortedTerms.isEmpty {
                         SWEmptyState(
                             symbol: "calendar.badge.plus",
-                            title: "Noch keine Halbjahre",
+                            title: "Noch keine Berufsschulhalbjahre",
                             message: "Lege Berufsschulhalbjahre an, um Stundenplan und Noten zu ordnen.",
-                            actionTitle: "Halbjahr anlegen",
+                            actionTitle: "Berufsschulhalbjahr anlegen",
                             action: { addTerm() }
                         )
                     } else {
@@ -117,10 +179,10 @@ struct SettingsSchoolSection: View {
                     }
 
                     HStack {
-                        Button("Halbjahr hinzufügen") { addTerm() }
+                        Button("Berufsschulhalbjahr hinzufügen") { addTerm() }
                             .buttonStyle(SWSecondaryButtonStyle())
                         Spacer()
-                        Text("\(store.sortedTerms.count) Halbjahre")
+                        Text("\(store.sortedTerms.count) Berufsschulhalbjahre")
                             .font(SWFont.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -133,12 +195,12 @@ struct SettingsSchoolSection: View {
                 if store.data.settings.activeTermID == nil {
                     store.data.settings.activeTermID = term.id
                 }
-                store.log("Halbjahr „\(term.name)“ gespeichert", symbol: "calendar")
-                app.showToast("Halbjahr gespeichert")
+                store.log("Berufsschulhalbjahr „\(term.name)“ gespeichert", symbol: "calendar")
+                app.showToast("Berufsschulhalbjahr gespeichert")
             }
         }
         .confirmationDialog(
-            "Halbjahr löschen?",
+            "Berufsschulhalbjahr löschen?",
             isPresented: Binding(
                 get: { termToDelete != nil },
                 set: { if !$0 { termToDelete = nil } }
@@ -148,13 +210,62 @@ struct SettingsSchoolSection: View {
             Button("Löschen", role: .destructive) { deleteSelectedTerm() }
             Button("Abbrechen", role: .cancel) { termToDelete = nil }
         } message: {
-            Text("„\(termToDelete?.name ?? "Halbjahr")“ wird dauerhaft entfernt. Unterrichtsstunden bleiben erhalten, verlieren aber die Zuordnung.")
+            Text("„\(termToDelete?.name ?? "Berufsschulhalbjahr")“ wird dauerhaft entfernt. Unterrichtsstunden bleiben erhalten, verlieren aber die Zuordnung.")
         }
-        .alert("Aktives Halbjahr", isPresented: $showActiveTermWarning) {
+        .alert("Aktives Berufsschulhalbjahr", isPresented: $showActiveTermWarning) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Das aktive Halbjahr kann nicht gelöscht werden. Wähle zuerst ein anderes Halbjahr aus.")
+            Text("Das aktive Berufsschulhalbjahr kann nicht gelöscht werden. Wähle zuerst ein anderes Berufsschulhalbjahr aus.")
         }
+    }
+
+    private var trainingStartBinding: Binding<Date> {
+        Binding(
+            get: { store.data.training.startDate },
+            set: { newValue in
+                let start = DateKit.startOfDay(newValue)
+                store.update { data in
+                    data.training.startDate = start
+                    if data.training.endDate <= start {
+                        data.training.endDate = DateKit.adding(
+                            days: -1,
+                            to: DateKit.adding(months: 12 * data.training.years, to: start)
+                        )
+                    }
+                }
+                store.log("Ausbildungsbeginn aktualisiert", symbol: "flag.checkered")
+            }
+        )
+    }
+
+    private var trainingYearsBinding: Binding<Int> {
+        Binding(
+            get: { store.data.training.years },
+            set: { years in
+                store.update { data in
+                    data.training.durationYears = years
+                    if data.training.endDate <= data.training.startDate {
+                        data.training.endDate = DateKit.adding(
+                            days: -1,
+                            to: DateKit.adding(
+                                months: 12 * years,
+                                to: DateKit.startOfDay(data.training.startDate)
+                            )
+                        )
+                    }
+                }
+            }
+        )
+    }
+
+    private var schoolDaySourceBinding: Binding<SchoolDaySource> {
+        Binding(
+            get: { store.data.settings.effectiveSchoolDaySource },
+            set: { source in
+                store.data.settings.schoolDaySource = source
+                store.log("Berufsschultage: \(source.title)", symbol: "calendar.day.timeline.left")
+            }
+        )
     }
 
     private func weekdayButton(_ day: Int) -> some View {
@@ -214,10 +325,10 @@ struct SettingsSchoolSection: View {
             if term.contains(Date()) {
                 SWBadge(text: "Aktuell", tint: .green)
             }
-            SWIconButton(symbol: "pencil", help: "Halbjahr bearbeiten") {
+            SWIconButton(symbol: "pencil", help: "Berufsschulhalbjahr bearbeiten") {
                 termDraft = SettingsTermDraft(term: term)
             }
-            SWIconButton(symbol: "trash", help: "Halbjahr löschen", tint: .red) {
+            SWIconButton(symbol: "trash", help: "Berufsschulhalbjahr löschen", tint: .red) {
                 if term.id == store.data.settings.activeTermID {
                     showActiveTermWarning = true
                 } else {
@@ -236,7 +347,7 @@ struct SettingsSchoolSection: View {
         let start = store.activeTerm.map { DateKit.adding(days: 1, to: $0.end) }
             ?? calendar.date(from: DateComponents(year: startYear, month: 8, day: 1))
             ?? Date()
-        termDraft = SettingsTermDraft(term: nil, name: "Neues Halbjahr", start: start, end: DateKit.adding(months: 6, to: start))
+        termDraft = SettingsTermDraft(term: nil, name: "Neues Berufsschulhalbjahr", start: start, end: DateKit.adding(months: 6, to: start))
     }
 
     private func deleteSelectedTerm() {
@@ -250,8 +361,8 @@ struct SettingsSchoolSection: View {
                 data.lessons[index].termID = nil
             }
         }
-        store.log("Halbjahr „\(term.name)“ gelöscht", symbol: "trash")
-        app.showToast("Halbjahr gelöscht", symbol: "trash")
+        store.log("Berufsschulhalbjahr „\(term.name)“ gelöscht", symbol: "trash")
+        app.showToast("Berufsschulhalbjahr gelöscht", symbol: "trash")
         termToDelete = nil
     }
 }
@@ -266,7 +377,7 @@ struct SettingsTermDraft: Identifiable {
 
     init(term: SchoolTerm?) {
         existingID = term?.id
-        name = term?.name ?? "Neues Halbjahr"
+        name = term?.name ?? "Neues Berufsschulhalbjahr"
         start = term?.start ?? Date()
         end = term?.end ?? DateKit.adding(months: 6, to: Date())
         note = term?.note ?? ""
@@ -305,7 +416,7 @@ private struct SettingsTermEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SWSpacing.md) {
             HStack {
-                Text(existingID == nil ? "Halbjahr anlegen" : "Halbjahr bearbeiten")
+                Text(existingID == nil ? "Berufsschulhalbjahr anlegen" : "Berufsschulhalbjahr bearbeiten")
                     .font(SWFont.sectionTitle)
                 Spacer()
                 SWIconButton(symbol: "xmark", help: "Schließen") { dismiss() }
@@ -317,7 +428,7 @@ private struct SettingsTermEditor: View {
                         Text("Bezeichnung")
                             .font(SWFont.body)
                         Spacer()
-                        TextField("z. B. 1. Halbjahr 2026/2027", text: $name)
+                        TextField("z. B. 1. Berufsschulhalbjahr 2026/2027", text: $name)
                             .textFieldStyle(.roundedBorder)
                             .frame(width: 280)
                     }

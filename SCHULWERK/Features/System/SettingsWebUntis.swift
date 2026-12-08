@@ -19,7 +19,8 @@ struct SettingsIntegrationsSection: View {
         VStack(alignment: .leading, spacing: SWSpacing.lg) {
             connectionCard
 
-            if webUntis.isConnected {
+            if webUntis.showsConnectionDetails {
+                syncOptionsCard
                 automationCard
                 statusCard
                 dataCard
@@ -88,7 +89,7 @@ struct SettingsIntegrationsSection: View {
                     statusBadge
                 }
 
-                if webUntis.isConnected {
+                if webUntis.showsConnectionDetails {
                     connectedDetails
                 } else {
                     connectionForm
@@ -97,17 +98,19 @@ struct SettingsIntegrationsSection: View {
         }
     }
 
+    /// „Verbunden“ nur bei tatsächlich funktionierender Verbindung. Ein
+    /// fehlgeschlagener Lauf hat immer Vorrang vor dem grünen Badge.
     private var statusBadge: some View {
-        Group {
-            if webUntis.isSyncing {
-                SWBadge(text: "Synchronisiert …", tint: .indigo, symbol: "arrow.triangle.2.circlepath")
-            } else if webUntis.isConnected {
-                SWBadge(text: "Verbunden", tint: .green, symbol: "checkmark.circle.fill")
-            } else if state.status == .failed {
-                SWBadge(text: "Fehler", tint: .red, symbol: "exclamationmark.triangle.fill")
-            } else {
-                SWBadge(text: "Nicht verbunden", tint: .secondary, symbol: "circle.dashed")
-            }
+        let badge = state.badge(isSyncing: webUntis.isSyncing)
+        switch badge {
+        case .syncing:
+            return SWBadge(text: badge.title, tint: .indigo, symbol: "arrow.triangle.2.circlepath")
+        case .failed:
+            return SWBadge(text: badge.title, tint: .red, symbol: "exclamationmark.triangle.fill")
+        case .connected:
+            return SWBadge(text: badge.title, tint: .green, symbol: "checkmark.circle.fill")
+        case .disconnected:
+            return SWBadge(text: badge.title, tint: .secondary, symbol: "circle.dashed")
         }
     }
 
@@ -122,6 +125,8 @@ struct SettingsIntegrationsSection: View {
                 integrationTile("Nächste Synchronisation", nextSyncLabel, symbol: "clock.badge.checkmark")
             }
 
+            connectionDiagnostics
+
             if let error = state.lastError {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
                     .font(SWFont.caption)
@@ -132,11 +137,26 @@ struct SettingsIntegrationsSection: View {
                     .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: SWRadius.sm, style: .continuous))
             }
 
-            if let note = state.permissionNote, state.lastError == nil {
-                Label(note, systemImage: "info.circle.fill")
-                    .font(SWFont.caption)
-                    .foregroundStyle(.orange)
-                    .fixedSize(horizontal: false, vertical: true)
+            if let notes = state.permissionNotes ?? state.permissionNote.map({ [$0] }), !notes.isEmpty {
+                VStack(alignment: .leading, spacing: 3) {
+                    ForEach(Array(notes.enumerated()), id: \.offset) { _, note in
+                        Label(note, systemImage: "lock.slash.fill")
+                            .font(SWFont.caption)
+                            .foregroundStyle(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+
+            if let warnings = state.syncWarnings, !warnings.isEmpty, state.lastError == nil {
+                VStack(alignment: .leading, spacing: 3) {
+                    ForEach(Array(warnings.enumerated()), id: \.offset) { _, warning in
+                        Label(warning, systemImage: "info.circle.fill")
+                            .font(SWFont.tiny)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
 
             HStack(spacing: SWSpacing.xs) {
@@ -365,6 +385,42 @@ struct SettingsIntegrationsSection: View {
 
     // MARK: - Automatik
 
+    private var syncOptionsCard: some View {
+        SWCard("Synchronisationsbereiche", symbol: "square.stack.3d.up.fill", tint: .indigo) {
+            VStack(spacing: SWSpacing.sm) {
+                SettingsFieldRow("Stundenplan", note: "Regelstunden, Blockunterricht und tagesaktuelle Vertretungen.") {
+                    Toggle("", isOn: boolBinding(\.syncTimetableEnabled, set: { state, value in state.timetableSyncSetting = value }))
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                }
+                Divider().opacity(0.5)
+                SettingsFieldRow("Vertretungsplan", note: "Offizielle Meldungen, sofern der Zugang sie freigibt. Sonst werden Ausfälle aus dem Stundenplan abgeleitet.") {
+                    Toggle("", isOn: boolBinding(\.syncSubstitutionsEnabled, set: { state, value in state.substitutionsSyncSetting = value }))
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                }
+                Divider().opacity(0.5)
+                SettingsFieldRow("Prüfungen", note: "Benötigt das WebUntis-Recht „Prüfungen lesen“. Nicht freigegebene Prüfungen bleiben unverändert.") {
+                    Toggle("", isOn: boolBinding(\.syncExamsEnabled, set: { state, value in state.examsSyncSetting = value }))
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                }
+                Divider().opacity(0.5)
+                SettingsFieldRow("Abwesenheiten", note: "Optional und ausschließlich lesend. Benötigt das Recht „Schülerabwesenheiten“.") {
+                    Toggle("", isOn: boolBinding(\.syncAbsencesEnabled, set: { state, value in state.absencesSyncSetting = value }))
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                }
+
+                Label("Nicht verfügbare Bereiche werden übersprungen und im Status ausgewiesen; vorhandene lokale Daten bleiben erhalten.", systemImage: "info.circle.fill")
+                    .font(SWFont.tiny)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
     private var automationCard: some View {
         SWCard("Automatische Synchronisation", symbol: "clock.arrow.circlepath", tint: .teal) {
             VStack(spacing: SWSpacing.sm) {
@@ -416,6 +472,8 @@ struct SettingsIntegrationsSection: View {
                         integrationMetric("Stunden", "\(summary.lessonsImported)", symbol: "tablecells")
                         integrationMetric("Änderungen", "\(summary.changesFound)", symbol: "arrow.triangle.swap")
                         integrationMetric("Neu", "\(summary.newChanges)", symbol: "sparkles")
+                        integrationMetric("Prüfungen", "\(summary.examsImported ?? 0)", symbol: "doc.text")
+                        integrationMetric("Abwesenheiten", "\(summary.absencesImported ?? 0)", symbol: "person.badge.clock")
                         integrationMetric("Dauer", String(format: "%.1f s", summary.durationSeconds), symbol: "timer")
                     }
                     Text("Quelle der Vertretungen: \(summary.changesSource.title) · übersprungen wegen manueller Stunde: \(summary.lessonsSkippedAsDuplicates)")
@@ -474,6 +532,8 @@ struct SettingsIntegrationsSection: View {
                 HStack(spacing: SWSpacing.lg) {
                     labeledCount("Importierte Stunden", store.webUntisImportedLessonCount, symbol: "tablecells")
                     labeledCount("Vertretungen", state.changes.count, symbol: "arrow.triangle.swap")
+                    labeledCount("Prüfungen", store.data.exams.filter { $0.isExternal }.count, symbol: "doc.text")
+                    labeledCount("Abwesenheiten", store.data.attendance.filter { $0.isExternal }.count, symbol: "person.badge.clock")
                     labeledCount("Fächer aus WebUntis", store.data.subjects.filter { $0.externalID != nil }.count, symbol: "book.closed")
                     Spacer()
                 }
@@ -495,10 +555,81 @@ struct SettingsIntegrationsSection: View {
 
     // MARK: - Bausteine
 
+    /// Trennt bewusst: Zugangsdaten, Anmeldung, Sitzung, letzter Sync und
+    /// Bereichsberechtigungen. Ein gesperrter Vertretungsplan kann so nicht als
+    /// abgelaufene Sitzung erscheinen (und umgekehrt).
+    private var connectionDiagnostics: some View {
+        let permissionNotes = state.permissionNotes ?? state.permissionNote.map { [$0] } ?? []
+        return VStack(alignment: .leading, spacing: 3) {
+            diagnosticRow(
+                symbol: state.hasStoredCredentials ? "key.fill" : "key.slash",
+                tint: state.hasStoredCredentials ? .green : .orange,
+                text: state.hasStoredCredentials ? "Zugangsdaten hinterlegt" : "Keine Zugangsdaten hinterlegt"
+            )
+            diagnosticRow(
+                symbol: state.authenticatedAt == nil ? "person.crop.circle.badge.questionmark" : "person.badge.key.fill",
+                tint: state.authenticatedAt == nil ? .secondary : .green,
+                text: state.authenticatedAt.map { "Anmeldung erfolgreich · \(syncStamp($0))" } ?? "Noch keine erfolgreiche Anmeldung"
+            )
+            diagnosticRow(
+                symbol: state.isConnected ? "checkmark.shield.fill" : "shield.slash.fill",
+                tint: state.isConnected ? .green : .orange,
+                text: state.isConnected ? "Sitzung aktiv (wird bei jedem Lauf erneuert)" : "Sitzung nicht aktiv"
+            )
+            diagnosticRow(
+                symbol: state.lastError == nil ? "clock.badge.checkmark" : "clock.badge.exclamationmark",
+                tint: state.lastError == nil ? .green : .red,
+                text: lastRunLabel
+            )
+            diagnosticRow(
+                symbol: permissionNotes.isEmpty ? "checkmark.seal.fill" : "lock.slash.fill",
+                tint: permissionNotes.isEmpty ? .green : .orange,
+                text: permissionNotes.isEmpty ? "Berechtigungen: keine Einschränkungen gemeldet" : "Berechtigungen: eingeschränkt"
+            )
+        }
+        .padding(9)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.swInset, in: RoundedRectangle(cornerRadius: SWRadius.sm, style: .continuous))
+    }
+
+    private var lastRunLabel: String {
+        if let errorAt = state.lastErrorAt {
+            return "Letzte Synchronisation fehlgeschlagen · \(syncStamp(errorAt))"
+        }
+        if let success = state.lastSuccessfulSyncAt {
+            return "Letzte Synchronisation erfolgreich · \(syncStamp(success))"
+        }
+        return "Noch keine Synchronisation"
+    }
+
+    private func diagnosticRow(symbol: String, tint: Color, text: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: symbol)
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 14)
+            Text(text)
+                .font(SWFont.tiny)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+    }
+
     private func binding<T>(_ keyPath: WritableKeyPath<WebUntisState, T>) -> Binding<T> {
         Binding(
             get: { webUntis.state[keyPath: keyPath] },
             set: { newValue in webUntis.updateState { $0[keyPath: keyPath] = newValue } }
+        )
+    }
+
+    private func boolBinding(
+        _ get: KeyPath<WebUntisState, Bool>,
+        set: @escaping (inout WebUntisState, Bool) -> Void
+    ) -> Binding<Bool> {
+        Binding(
+            get: { webUntis.state[keyPath: get] },
+            set: { value in webUntis.updateState { set(&$0, value) } }
         )
     }
 

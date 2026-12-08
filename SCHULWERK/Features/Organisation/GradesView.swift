@@ -5,7 +5,7 @@ struct GradesView: View {
     @Environment(SchoolStore.self) private var store
     @Environment(AppState.self) private var app
 
-    @State private var termID: UUID?
+    @State private var yearIndex: Int?
     @State private var didSetup = false
     @State private var subjectFilter: UUID?
     @State private var showNewGrade = false
@@ -40,7 +40,7 @@ struct GradesView: View {
                 developmentCard
                 gradeListCard
                 prognosisCard
-                termHistoryCard
+                yearHistoryCard
             }
         }
         .sheet(isPresented: $showNewGrade) {
@@ -82,7 +82,7 @@ struct GradesView: View {
     private func setup() {
         guard !didSetup else { return }
         didSetup = true
-        termID = store.activeTerm?.id
+        yearIndex = store.activeTrainingYear?.index
         targetGrade = store.data.settings.prognosisTarget
         expectedGrade = overall.map { min(6, max(1, $0)) } ?? 2.5
         if let preset = app.selectedSubjectID {
@@ -94,10 +94,11 @@ struct GradesView: View {
     // MARK: - Daten
 
     private var periodGrades: [Grade] {
-        guard let term = store.data.terms.first(where: { $0.id == termID }) else {
+        guard let index = yearIndex,
+              let year = store.trainingYears.first(where: { $0.index == index }) else {
             return store.data.grades
         }
-        return store.data.grades.filter { term.contains($0.date) }
+        return store.grades(in: year)
     }
 
     private var visibleGrades: [Grade] {
@@ -121,8 +122,9 @@ struct GradesView: View {
         )
     }
 
-    private var termLabel: String {
-        store.data.terms.first(where: { $0.id == termID })?.name ?? "Alle Zeiträume"
+    private var yearLabel: String {
+        guard let index = yearIndex else { return "Alle Lehrjahre" }
+        return store.trainingYears.first { $0.index == index }?.name ?? "Alle Lehrjahre"
     }
 
     private var availableSubjects: [Subject] {
@@ -135,14 +137,14 @@ struct GradesView: View {
 
     private var toolbar: some View {
         HStack(spacing: SWSpacing.sm) {
-            Picker("Zeitraum", selection: $termID) {
-                Text("Alle Zeiträume").tag(UUID?.none)
-                ForEach(store.sortedTerms) { term in
-                    Text(term.name).tag(UUID?.some(term.id))
+            Picker("Lehrjahr", selection: $yearIndex) {
+                Text("Alle Lehrjahre").tag(Int?.none)
+                ForEach(store.trainingYears) { year in
+                    Text(year.name).tag(Int?.some(year.index))
                 }
             }
             .labelsHidden()
-            .frame(width: 230)
+            .frame(width: 200)
 
             Menu {
                 Button("Alle Fächer") { subjectFilter = nil }
@@ -194,7 +196,7 @@ struct GradesView: View {
                         if store.data.settings.weightingEnabled {
                             SWBadge(text: "Gewichtet", tint: .secondary)
                         }
-                        Text(termLabel)
+                        Text(yearLabel)
                             .font(SWFont.tiny)
                             .foregroundStyle(.tertiary)
                             .lineLimit(1)
@@ -692,38 +694,40 @@ struct GradesView: View {
         )
     }
 
-    // MARK: - Halbjahre
+    // MARK: - Lehrjahre
 
-    private var termHistoryCard: some View {
-        let terms = store.sortedTerms
-        return SWCard("Halbjahresdurchschnitte", symbol: "calendar", tint: .purple) {
-            if terms.isEmpty {
-                Text("Noch keine Halbjahre angelegt.")
-                    .font(SWFont.secondary)
-                    .foregroundStyle(.secondary)
-            } else {
-                HStack(spacing: SWSpacing.sm) {
-                    ForEach(terms) { term in
-                        let grades = visibleGrades.filter { term.contains($0.date) }
-                        let average = GradingEngine.average(grades, weighted: store.data.settings.weightingEnabled)
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(term.name)
+    private var yearHistoryCard: some View {
+        let years = store.trainingYears
+        let activeIndex = store.activeTrainingYear?.index
+        return SWCard("Lehrjahresdurchschnitte", symbol: "calendar", tint: .purple) {
+            HStack(spacing: SWSpacing.sm) {
+                ForEach(years) { year in
+                    let grades = visibleGrades.filter { year.contains($0.date) }
+                    let average = GradingEngine.average(grades, weighted: store.data.settings.weightingEnabled)
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 4) {
+                            Text(year.name)
                                 .font(SWFont.tiny)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
-                            HStack(spacing: SWSpacing.xs) {
-                                Text(average.map(GradingEngine.germanString) ?? "–")
-                                    .font(.system(size: 20, weight: .semibold, design: .rounded))
-                                    .foregroundStyle(average.map(GradeColor.color(for:)) ?? Color.secondary)
-                                Text("\(grades.count) Noten")
-                                    .font(SWFont.tiny)
-                                    .foregroundStyle(.tertiary)
+                            if year.index == activeIndex {
+                                Text("aktuell")
+                                    .font(.system(size: 8, weight: .semibold))
+                                    .foregroundStyle(Color.purple)
                             }
                         }
-                        .padding(SWSpacing.sm)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.swSurfaceAlt, in: RoundedRectangle(cornerRadius: SWRadius.sm, style: .continuous))
+                        HStack(spacing: SWSpacing.xs) {
+                            Text(average.map(GradingEngine.germanString) ?? "–")
+                                .font(.system(size: 20, weight: .semibold, design: .rounded))
+                                .foregroundStyle(average.map(GradeColor.color(for:)) ?? Color.secondary)
+                            Text("\(grades.count) Noten")
+                                .font(SWFont.tiny)
+                                .foregroundStyle(.tertiary)
+                        }
                     }
+                    .padding(SWSpacing.sm)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.swSurfaceAlt, in: RoundedRectangle(cornerRadius: SWRadius.sm, style: .continuous))
                 }
             }
         }

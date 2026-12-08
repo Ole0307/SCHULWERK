@@ -95,6 +95,16 @@ enum WebUntisError: LocalizedError, Hashable {
         }
     }
 
+    /// Eine abgelaufene Sitzung ist kein Bereichsfehler: Sie betrifft die
+    /// gesamte Verbindung und muss zu einer neuen Anmeldung führen.
+    var isSessionExpired: Bool {
+        if case .sessionExpired = self { return true }
+        return false
+    }
+
+    /// Fehler, bei denen eine neue Anmeldung nötig ist.
+    var isSessionIssue: Bool { isSessionExpired || isAuthenticationIssue }
+
     var isRateLimited: Bool {
         switch self {
         case .rateLimited: return true
@@ -280,6 +290,115 @@ struct WebUntisSubstitution: Codable, Hashable {
     var reschedule: WebUntisReschedule?
 }
 
+/// WebUntis liefert Verweise je nach Server als reine ID oder als Objekt.
+struct WebUntisRef: Codable, Hashable {
+    var id: Int
+    var name: String?
+    var longName: String?
+
+    init(id: Int, name: String? = nil, longName: String? = nil) {
+        self.id = id
+        self.name = name
+        self.longName = longName
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, name
+        case longName = "longname"
+        case longNameCamel = "longName"
+    }
+
+    init(from decoder: Decoder) throws {
+        if let value = try? decoder.singleValueContainer().decode(Int.self) {
+            id = value
+            return
+        }
+        if let value = try? decoder.singleValueContainer().decode(String.self) {
+            id = Int(value) ?? 0
+            return
+        }
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decodeIfPresent(WebUntisInt.self, forKey: .id)?.value ?? 0
+        name = try container.decodeIfPresent(String.self, forKey: .name)
+        longName = try container.decodeIfPresent(String.self, forKey: .longName)
+            ?? (try container.decodeIfPresent(String.self, forKey: .longNameCamel))
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encodeIfPresent(name, forKey: .name)
+        try container.encodeIfPresent(longName, forKey: .longName)
+    }
+
+    var displayName: String {
+        if let name, !name.isEmpty { return name }
+        if let longName, !longName.isEmpty { return longName }
+        return String(id)
+    }
+}
+
+struct WebUntisExamType: Codable, Hashable, Identifiable {
+    var id: WebUntisInt
+    var name: String?
+    var longName: String?
+
+    var identifier: Int { id.value }
+    var displayName: String {
+        if let longName, !longName.isEmpty { return longName }
+        if let name, !name.isEmpty { return name }
+        return "Prüfungstyp \(id.value)"
+    }
+}
+
+struct WebUntisExam: Codable, Hashable {
+    var id: WebUntisInt
+    var classes: [WebUntisRef]?
+    var teachers: [WebUntisRef]?
+    var students: [WebUntisRef]?
+    var subject: WebUntisRef?
+    var rooms: [WebUntisRef]?
+    var date: WebUntisInt
+    var startTime: WebUntisInt
+    var endTime: WebUntisInt
+    var name: WebUntisText?
+    var text: WebUntisText?
+}
+
+/// Antwort von `getTimetableWithAbsences`. Die offizielle Spezifikation nennt
+/// `periodsWithAbsences`; ältere Server liefern gelegentlich direkt ein Array.
+struct WebUntisAbsencesResult: Decodable {
+    var periodsWithAbsences: [WebUntisAbsence]
+
+    enum CodingKeys: String, CodingKey { case periodsWithAbsences }
+
+    init(from decoder: Decoder) throws {
+        if let container = try? decoder.container(keyedBy: CodingKeys.self) {
+            periodsWithAbsences = try container.decodeIfPresent([WebUntisAbsence].self, forKey: .periodsWithAbsences) ?? []
+        } else {
+            let single = try decoder.singleValueContainer()
+            periodsWithAbsences = try single.decode([WebUntisAbsence].self)
+        }
+    }
+}
+
+struct WebUntisAbsence: Codable, Hashable {
+    var date: WebUntisInt
+    var startTime: WebUntisInt
+    var endTime: WebUntisInt
+    var studentId: WebUntisText?
+    var subjectId: WebUntisInt?
+    var teacherIds: [WebUntisRef]?
+    var studentGroup: WebUntisText?
+    var status: WebUntisText?
+    var absenceReason: WebUntisText?
+    var absentTime: WebUntisInt?
+    var excuseStatus: WebUntisText?
+    var user: WebUntisText?
+    var checked: WebUntisText?
+    var invalid: WebUntisText?
+}
+
 // MARK: - Schnittstelle
 
 /// Kapselt die offizielle WebUntis-JSON-RPC-Schnittstelle. Tests verwenden
@@ -289,4 +408,9 @@ protocol WebUntisAPI: AnyObject {
     func logout() async
     func timetable(elementID: Int, elementType: Int, start: Date, end: Date) async throws -> [WebUntisPeriod]
     func substitutions(start: Date, end: Date) async throws -> [WebUntisSubstitution]
+    func subjects() async throws -> [WebUntisElement]
+    func classes() async throws -> [WebUntisElement]
+    func examTypes() async throws -> [WebUntisExamType]
+    func exams(examTypeID: Int, start: Date, end: Date) async throws -> [WebUntisExam]
+    func absences(start: Date, end: Date) async throws -> [WebUntisAbsence]
 }

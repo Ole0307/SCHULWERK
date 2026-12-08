@@ -232,10 +232,7 @@ enum WebUntisMapper {
                 String(substitution.startTime.value),
                 String(substitution.endTime.value),
                 substitution.lsid?.description ?? "0",
-                substitution.su?.first.map { String($0.identifier) } ?? "0",
-                roomElement.map { String($0.identifier) } ?? "0",
-                teacherElement.map { String($0.identifier) } ?? "0",
-                rescheduleDay.map { String(WebUntisDateCodec.code(for: $0)) } ?? ""
+                substitution.su?.first.map { String($0.identifier) } ?? "0"
             ].joined(separator: "|")
 
             guard seen.insert(key).inserted else { continue }
@@ -353,6 +350,255 @@ enum WebUntisMapper {
         }
 
         return result.sorted(by: changeSort)
+    }
+
+    // MARK: - Prüfungen
+
+    struct ExamOutput {
+        var exams: [Exam]
+        var newSubjects: [Subject]
+        var skippedDuplicates: Int
+        var skippedWithoutSubject: Int
+    }
+
+    static func map(
+        exams: [(exam: WebUntisExam, type: WebUntisExamType?)],
+        subjects existingSubjects: [Subject],
+        subjectNames: [Int: String],
+        classNames: [Int: String],
+        ownClassID: Int?,
+        ownClassName: String,
+        manualExams: [Exam],
+        syncedAt: Date
+    ) -> ExamOutput {
+        var subjects = existingSubjects
+        var newSubjects: [Subject] = []
+        var subjectsByExternal: [String: UUID] = [:]
+        for subject in subjects {
+            if let external = subject.externalID { subjectsByExternal[external] = subject.id }
+        }
+        var result: [Exam] = []
+        var seen = Set<Int>()
+        var skippedDuplicates = 0
+        var skippedWithoutSubject = 0
+
+        for item in exams {
+            let exam = item.exam
+            let identifier = exam.id.value
+            guard identifier > 0, seen.insert(identifier).inserted else { continue }
+            guard let day = WebUntisDateCodec.date(from: exam.date.value) else { continue }
+
+            guard let subjectRef = exam.subject, subjectRef.id > 0 else {
+                skippedWithoutSubject += 1
+                continue
+            }
+            let subjectKey = String(subjectRef.id)
+            let resolvedName = [subjectRef.name, subjectRef.longName, subjectNames[subjectRef.id]]
+                .compactMap { $0 }
+                .first { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+            let subjectID: UUID
+            if let existing = subjectsByExternal[subjectKey] {
+                subjectID = existing
+            } else if let match = subjects.first(where: {
+                guard let name = resolvedName else { return false }
+                return $0.name.caseInsensitiveCompare(name) == .orderedSame
+            }) {
+                subjectID = match.id
+                subjectsByExternal[subjectKey] = match.id
+            } else if let name = resolvedName {
+                var subject = Subject(
+                    name: name,
+                    shortCode: subjectRef.name ?? name,
+                    colorHex: SubjectPalette.next(for: subjects.count)
+                )
+                subject.externalID = subjectKey
+                subject.lastSyncedAt = syncedAt
+                subjects.append(subject)
+                newSubjects.append(subject)
+                subjectsByExternal[subjectKey] = subject.id
+                subjectID = subject.id
+            } else {
+                // Ohne Fachbezeichnung wird keine Prüfung erfunden.
+                skippedWithoutSubject += 1
+                continue
+            }
+
+            let subjectName = subjects.first(where: { $0.id == subjectID })?.name ?? ""
+            let duplicateOfManual = manualExams.contains { manual in
+                guard DateKit.isSameDay(manual.date, day), manual.subjectID == subjectID else { return false }
+                return true
+            }
+            if duplicateOfManual {
+                skippedDuplicates += 1
+                continue
+            }
+
+            let type = item.type
+            let rawName = [exam.name?.value, exam.text?.value]
+                .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .first { !$0.isEmpty }
+            let title = rawName ?? [type?.displayName, subjectName]
+                .compactMap { $0 }
+                .filter { !$0.isEmpty }
+                .joined(separator: " · ")
+
+            let start = WebUntisTimeCodec.minutes(from: exam.startTime.value)
+            let rawEnd = WebUntisTimeCodec.minutes(from: exam.endTime.value)
+            let end: Int? = rawEnd > start ? rawEnd : nil
+            let classLabel = (exam.classes ?? [])
+                .compactMap { ref -> String? in
+                    if let ownClassID, ref.id == ownClassID, !ownClassName.isEmpty { return ownClassName }
+                    return [ref.name, ref.longName, classNames[ref.id]].compactMap { $0 }.first { !$0.isEmpty }
+                }
+                .joined(separator: ", ")
+
+            var mapped = Exam(
+                title: title.isEmpty ? "Prüfung" : title,
+                subjectID: subjectID,
+                date: day,
+                kind: examKind(for: type),
+                room: exam.rooms?.first?.displayName ?? "",
+                className: classLabel,
+                startMinutes: start,
+                endMinutes: end,
+                origin: .webUntis,
+                externalID: "exam-\(identifier)",
+                lastSyncedAt: syncedAt
+            )
+            mapped.id = StableIdentifier.uuid(from: "webuntis-exam|\(identifier)")
+            result.append(mapped)
+        }
+
+        return ExamOutput(
+            exams: result.sorted { ($0.date, $0.startMinutes ?? 0) < ($1.date, $1.startMinutes ?? 0) },
+            newSubjects: newSubjects,
+            skippedDuplicates: skippedDuplicates,
+            skippedWithoutSubject: skippedWithoutSubject
+        )
+    }
+
+    static func examKind(for type: WebUntisExamType?) -> ExamKind {
+        let text = [type?.name, type?.longName]
+            .compactMap { $0?.lowercased() }
+            .joined(separator: " ")
+        if text.contains("projekt") { return .project }
+        if text.contains("präsent") || text.contains("praesent") || text.contains("referat") { return .presentation }
+        if text.contains("prüfung") || text.contains("pruefung") || text.contains("abschluss") { return .exam }
+        return .classTest
+    }
+
+    // MARK: - Abwesenheiten
+
+    struct AbsenceOutput {
+        var records: [AttendanceRecord]
+        var skippedDuplicates: Int
+    }
+
+    static func map(
+        absences: [WebUntisAbsence],
+        periods: [WebUntisPeriod],
+        subjects: [Subject],
+        subjectNames: [Int: String],
+        manualAttendance: [AttendanceRecord],
+        syncedAt: Date
+    ) -> AbsenceOutput {
+        var subjectIDsByExternal: [String: UUID] = [:]
+        for subject in subjects {
+            if let external = subject.externalID { subjectIDsByExternal[external] = subject.id }
+        }
+        var periodSubjects: [Int: String] = [:]
+        for period in periods {
+            for element in period.su ?? [] { periodSubjects[element.identifier] = element.fullName }
+        }
+
+        var records: [AttendanceRecord] = []
+        var seen = Set<String>()
+        var skippedDuplicates = 0
+
+        for absence in absences {
+            guard let day = WebUntisDateCodec.date(from: absence.date.value) else { continue }
+            let start = WebUntisTimeCodec.minutes(from: absence.startTime.value)
+            var end = WebUntisTimeCodec.minutes(from: absence.endTime.value)
+            if end <= start { end = start }
+            let subjectKey = absence.subjectId.map { String($0.value) } ?? "0"
+            let studentKey = absence.studentId?.value.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let key = [
+                "absence",
+                String(WebUntisDateCodec.code(for: day)),
+                String(start), String(end), subjectKey, studentKey
+            ].joined(separator: "|")
+            guard seen.insert(key).inserted else { continue }
+
+            var subjectID: UUID?
+            if let subjectIDValue = absence.subjectId?.value, subjectIDValue > 0 {
+                subjectID = subjectIDsByExternal[String(subjectIDValue)]
+                if subjectID == nil,
+                   let name = [periodSubjects[subjectIDValue], subjectNames[subjectIDValue]].compactMap({ $0 }).first(where: { !$0.isEmpty }) {
+                    subjectID = subjects.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame })?.id
+                }
+            }
+
+            let duplicateOfManual = manualAttendance.contains { manual in
+                guard DateKit.isSameDay(manual.date, day) else { return false }
+                if let subjectID, let manualSubject = manual.subjectID, manualSubject != subjectID { return false }
+                if let manualStart = manual.startMinutes, let manualEnd = manual.endMinutes {
+                    return start < manualEnd && end > manualStart
+                }
+                return true
+            }
+            if duplicateOfManual {
+                skippedDuplicates += 1
+                continue
+            }
+
+            let status = absenceStatus(from: absence)
+            var noteParts = ["WebUntis"]
+            if let reason = absence.absenceReason?.value.trimmingCharacters(in: .whitespacesAndNewlines), !reason.isEmpty {
+                noteParts.append(reason)
+            }
+            if let rawStatus = absence.excuseStatus?.value.trimmingCharacters(in: .whitespacesAndNewlines), !rawStatus.isEmpty {
+                noteParts.append("Status: \(rawStatus)")
+            }
+            if let absentTime = absence.absentTime?.value, absentTime > 0 {
+                noteParts.append("\(absentTime) Min. abwesend")
+            }
+
+            var record = AttendanceRecord(
+                date: day,
+                lessonSlot: "\(DateKit.time(start)) – \(DateKit.time(end))",
+                subjectID: subjectID,
+                status: status,
+                note: noteParts.joined(separator: " · "),
+                startMinutes: start,
+                endMinutes: end > start ? end : nil,
+                origin: .webUntis,
+                externalID: key,
+                lastSyncedAt: syncedAt
+            )
+            record.id = StableIdentifier.uuid(from: "webuntis|\(key)")
+            records.append(record)
+        }
+
+        return AbsenceOutput(
+            records: records.sorted { ($0.date, $0.startMinutes ?? 0) < ($1.date, $1.startMinutes ?? 0) },
+            skippedDuplicates: skippedDuplicates
+        )
+    }
+
+    /// WebUntis liefert `excuseStatus` je nach Version als Zahl oder Text.
+    /// 1 bzw. „entschuldigt“ gilt als entschuldigt; 0/offen als unentschuldigt.
+    static func absenceStatus(from absence: WebUntisAbsence) -> AttendanceStatus {
+        let raw = (absence.excuseStatus?.value ?? absence.status?.value ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+        if raw == "1" || raw.contains("excused") || raw.contains("entschuldigt") {
+            return .excused
+        }
+        if raw == "2" || raw.contains("partial") || raw.contains("teilweise") {
+            return .excused
+        }
+        return .unexcused
     }
 
     private static func changeSort(_ lhs: WebUntisChange, _ rhs: WebUntisChange) -> Bool {

@@ -9,6 +9,8 @@ final class NotificationCenterService: NSObject, UNUserNotificationCenterDelegat
     var authorizationStatus: UNAuthorizationStatus = .notDetermined
     var lastError: String?
     var pendingCount = 0
+    /// Wird beim Antippen einer Mitteilung aufgerufen (z. B. Stundenplan öffnen).
+    var handleOpen: (([AnyHashable: Any]) -> Void)?
 
     private override init() {
         super.init()
@@ -71,20 +73,29 @@ final class NotificationCenterService: NSObject, UNUserNotificationCenterDelegat
         let settings = store.data.settings
         var requests: [UNNotificationRequest] = []
 
-        // Abend vor dem nächsten Berufsschultag
+        // Abend vor dem nächsten tatsächlichen Berufsschultag. Bei verbundenem
+        // WebUntis zählt nur ein Tag mit Unterricht – kein leerer Tag aus einer
+        // manuell gepflegten Wochenstruktur.
         if settings.notifySchoolDayEvening,
-           let nextDay = DateKit.nextSchoolDay(after: now, weekdays: store.schoolWeekdays, holidays: store.data.holidays, includeToday: false) {
+           let nextDay = store.nextSchoolDayForReminder(after: now) {
             let evening = DateKit.adding(days: -1, to: nextDay)
             var components = DateKit.calendar.dateComponents([.year, .month, .day], from: evening)
             components.hour = settings.notificationHour
             if let fire = DateKit.calendar.date(from: components), fire > now {
-                let lessons = store.lessons(on: nextDay)
+                let lessons = store.lessons(on: nextDay).filter { $0.kind != .cancelled }
                 let first = lessons.first.map { store.subjectName($0.subjectID) } ?? "Unterricht"
+                let block = store.usesSyncedTimetable ? store.schoolBlock(containing: nextDay) : nil
                 let content = UNMutableNotificationContent()
-                content.title = "Morgen ist Berufsschule"
-                content.body = lessons.isEmpty
-                    ? "Der Stundenplan für morgen enthält keine eingetragenen Stunden."
-                    : "\(lessons.count) Stunden ab \(first)."
+                content.title = (block?.dayCount ?? 0) > 1 ? "Morgen: Berufsschulblock" : "Morgen ist Berufsschule"
+                let hoursText = lessons.count == 1 ? "1 Stunde" : "\(lessons.count) Stunden"
+                if lessons.isEmpty {
+                    content.body = "Der Stundenplan für morgen enthält keine eingetragenen Stunden."
+                } else if let block, block.dayCount > 1 {
+                    let dayNumber = DateKit.daysBetween(block.start, nextDay) + 1
+                    content.body = "Tag \(dayNumber) von \(block.dayCount) · \(hoursText) ab \(first)."
+                } else {
+                    content.body = "\(hoursText) ab \(first)."
+                }
                 content.sound = .default
                 let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
                 requests.append(UNNotificationRequest(identifier: "schulwerk.schoolday.\(components.day ?? 0)", content: content, trigger: trigger))
@@ -150,6 +161,31 @@ final class NotificationCenterService: NSObject, UNUserNotificationCenterDelegat
         return requests
     }
 
+    /// Nur wenn macOS Mitteilungen wirklich zustellt – sonst bleibt die
+    /// Einblendung in der App die einzige Darstellung.
+    var canDeliver: Bool {
+        authorizationStatus == .authorized || authorizationStatus == .provisional
+    }
+
+    /// Unterrichtswechsel als native Mitteilung (Hintergrund, Sperrbildschirm).
+    /// Die Ereignis-ID dient als Identifier – macOS ersetzt sie statt sie zu
+    /// verdoppeln.
+    func deliverLessonEvent(_ event: LessonEvent) async {
+        guard canDeliver else { return }
+        let content = UNMutableNotificationContent()
+        content.title = event.nativeTitle
+        content.body = event.nativeBody
+        content.sound = .default
+        content.userInfo = ["schulwerk.section": "schedule"]
+        try? await UNUserNotificationCenter.current().add(
+            UNNotificationRequest(
+                identifier: "schulwerk.lesson.\(event.id)",
+                content: content,
+                trigger: nil
+            )
+        )
+    }
+
     func sendTestNotification() async {
         if authorizationStatus != .authorized {
             _ = await requestAuthorization()
@@ -170,5 +206,17 @@ final class NotificationCenterService: NSObject, UNUserNotificationCenterDelegat
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
         completionHandler([.banner, .sound])
+    }
+
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        let userInfo = response.notification.request.content.userInfo
+        Task { @MainActor in
+            NotificationCenterService.shared.handleOpen?(userInfo)
+        }
+        completionHandler()
     }
 }

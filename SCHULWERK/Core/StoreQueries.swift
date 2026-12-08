@@ -55,17 +55,58 @@ extension SchoolStore {
         return teacher(subject.teacherID)
     }
 
+    // MARK: - Notizen
+
+    /// Alle Notizen zu einem Fach – Grundlage der fachbezogenen Notizansicht.
+    func notes(for subjectID: UUID) -> [Note] {
+        data.notes
+            .filter { $0.subjectID == subjectID }
+            .sorted { $0.updatedAt > $1.updatedAt }
+    }
+
+    func noteCount(for subjectID: UUID) -> Int {
+        data.notes.reduce(0) { $0 + ($1.subjectID == subjectID ? 1 : 0) }
+    }
+
+    func notes(for subjectID: UUID, category: NoteCategory) -> [Note] {
+        notes(for: subjectID).filter { $0.category == category }
+    }
+
+    /// Fächer, zu denen es bereits Notizen gibt.
+    var subjectsWithNotes: [Subject] {
+        sortedSubjects.filter { noteCount(for: $0.id) > 0 }
+    }
+
+    /// Wochentage, an denen laut Stundenplan Berufsschule stattfindet.
+    /// Im automatischen Modus sind das ausschließlich die tatsächlichen
+    /// Unterrichtstage aus WebUntis, im manuellen Modus die gepflegten Tage.
     var schoolWeekdays: [Int] {
+        if usesSyncedTimetable {
+            return Array(Set(syncedTimetableLessons.map(\.weekday))).sorted()
+        }
         let configured = data.settings.schoolWeekdays.filter { (1...7).contains($0) }
-        // Aus WebUntis bekannte Unterrichtstage ergänzen, damit Berufsschultage
-        // auch ohne manuelle Pflege stimmen.
-        let imported = data.lessons.filter { $0.origin == .webUntis }.map(\.weekday)
-        let combined = Set(configured).union(imported)
-        if !combined.isEmpty { return combined.sorted() }
+        if !configured.isEmpty { return configured }
         return Array(Set(data.lessons.map(\.weekday))).sorted()
     }
 
+    /// Datierte Unterrichtsstunden aus WebUntis – die Grundlage für echte
+    /// Berufsschultage und Blockunterricht.
+    var syncedTimetableLessons: [Lesson] {
+        data.lessons.filter { $0.origin == .webUntis && $0.date != nil }
+    }
+
+    /// `true`, sobald WebUntis verbunden ist und ein echter, datierter
+    /// Stundenplan vorliegt. Dann ist WebUntis die maßgebliche Quelle für
+    /// Berufsschultage – eine manuelle Wochenstruktur darf keine Schultage
+    /// erzeugen, an denen kein Unterricht stattfindet.
+    var usesSyncedTimetable: Bool {
+        data.settings.usesWebUntisSchoolDays && !syncedTimetableLessons.isEmpty
+    }
+
     var schoolDayLabel: String {
+        if usesSyncedTimetable {
+            return "WebUntis (automatisch)"
+        }
         let names = schoolWeekdays.sorted().map(DateKit.weekdayShort)
         return names.isEmpty ? "Keine Schultage" : names.joined(separator: ", ")
     }
@@ -88,16 +129,24 @@ extension SchoolStore {
 
     /// Alle Stunden eines konkreten Tages: wiederkehrende Stunden plus datierte
     /// WebUntis-Einträge. Manuelle Stunden haben Vorrang vor einem doppelten
-    /// externen Eintrag.
-    func lessons(on date: Date) -> [Lesson] {
-        let weekday = DateKit.weekdayNumber(date)
-        let dated = data.lessons
+    /// externen Eintrag. Im automatischen Modus erscheinen wiederkehrende
+    /// Stunden nur an Tagen mit tatsächlichem Unterricht.
+    func datedLessons(on date: Date) -> [Lesson] {
+        data.lessons
             .filter { $0.date.map { DateKit.isSameDay($0, date) } ?? false }
             .sorted { $0.startMinutes < $1.startMinutes }
+    }
 
-        guard isSchoolDay(date) else { return dated }
+    func lessons(on date: Date) -> [Lesson] {
+        let weekday = DateKit.weekdayNumber(date)
+        let dated = datedLessons(on: date)
+        let combined = isSchoolDay(date)
+            ? merging(dated: dated, recurring: lessons(weekday: weekday))
+            : dated
+        return applyingWebUntisChanges(to: combined.sorted { $0.startMinutes < $1.startMinutes }, on: date)
+    }
 
-        let recurring = lessons(weekday: weekday)
+    private func merging(dated: [Lesson], recurring: [Lesson]) -> [Lesson] {
         let manualSlots = Set(recurring.filter { $0.origin == .manual }.map {
             "\($0.startMinutes)-\($0.endMinutes)-\(subjectName($0.subjectID).lowercased())"
         })
@@ -105,7 +154,7 @@ extension SchoolStore {
             let slot = "\(lesson.startMinutes)-\(lesson.endMinutes)-\(subjectName(lesson.subjectID).lowercased())"
             return !(lesson.origin == .webUntis && manualSlots.contains(slot))
         }
-        return (recurring + filteredDated).sorted { $0.startMinutes < $1.startMinutes }
+        return recurring + filteredDated
     }
 
     var todayLessons: [Lesson] { lessons(on: Date()) }
@@ -115,13 +164,11 @@ extension SchoolStore {
         for lesson in lessons(on: date) where lesson.startMinutes > nowMinutes && lesson.kind != .cancelled {
             return (lesson, DateKit.date(on: date, minutes: lesson.startMinutes))
         }
-        guard let nextDay = DateKit.nextSchoolDay(after: date, weekdays: schoolWeekdays, holidays: data.holidays, includeToday: false) else {
+        guard let next = nextInstructionDay(after: date),
+              let lesson = next.lessons.first(where: { $0.kind != .cancelled }) else {
             return nil
         }
-        if let lesson = lessons(on: nextDay).first(where: { $0.kind != .cancelled }) {
-            return (lesson, DateKit.date(on: nextDay, minutes: lesson.startMinutes))
-        }
-        return nil
+        return (lesson, DateKit.date(on: next.date, minutes: lesson.startMinutes))
     }
 
     func lessonsInCurrentWeek() -> [Date: [Lesson]] {
@@ -137,11 +184,72 @@ extension SchoolStore {
     // MARK: - Schulalltag
 
     func isSchoolDay(_ date: Date) -> Bool {
-        DateKit.isSchoolDay(date, weekdays: schoolWeekdays, holidays: data.holidays)
+        if DateKit.activeHoliday(on: date, holidays: data.holidays) != nil { return false }
+        if usesSyncedTimetable {
+            // Nur der echte Stundenplan zählt: Ein Tag ohne Unterricht ist kein
+            // Berufsschultag, auch wenn seine Wochentagsnummer in einer manuell
+            // gepflegten Wochenstruktur steht.
+            return datedLessons(on: date).contains { $0.kind != .cancelled }
+        }
+        return schoolWeekdays.contains(DateKit.weekdayNumber(date))
     }
 
+    /// Zeitbewusster nächster Schultag: Wenn alle Stunden des heutigen Tages
+    /// vorbei sind, wird nicht mehr der heutige Tag angezeigt.
     var nextSchoolDay: Date? {
-        DateKit.nextSchoolDay(after: Date(), weekdays: schoolWeekdays, holidays: data.holidays)
+        nextSchoolDay(at: Date())
+    }
+
+    func nextSchoolDay(at now: Date) -> Date? {
+        if isSchoolDay(now) {
+            let todays = lessons(on: now).filter { $0.kind != .cancelled }
+            // Nur heute anzeigen, solange tatsächlich noch Unterricht aussteht.
+            // Ein vergangener Schultag darf nicht als „nächster“ Schultag gelten.
+            if let last = todays.last, DateKit.minutesOfDay(now) < last.endMinutes {
+                return DateKit.startOfDay(now)
+            }
+        }
+        return nextSchoolDayAfterToday(from: now)
+    }
+
+    /// Nächster Berufsschultag nach dem heutigen Tag. Bei verbundenem WebUntis
+    /// zählt ausschließlich ein Tag mit tatsächlich stattfindendem Unterricht.
+    func nextSchoolDayAfterToday(from now: Date = Date()) -> Date? {
+        if usesSyncedTimetable {
+            return nextInstructionDay(after: now)?.date
+        }
+        return DateKit.nextSchoolDay(
+            after: now,
+            weekdays: schoolWeekdays,
+            holidays: data.holidays,
+            includeToday: false
+        )
+    }
+
+    /// Grundlage für die Erinnerung „Am Abend vor der Berufsschule“: der
+    /// tatsächliche nächste Unterrichtstag, nicht ein leerer Wochenstruktur-Tag.
+    func nextSchoolDayForReminder(after now: Date = Date()) -> Date? {
+        if usesSyncedTimetable {
+            return nextInstructionDay(after: now)?.date ?? nextSchoolDayAfterToday(from: now)
+        }
+        return DateKit.nextSchoolDay(
+            after: now,
+            weekdays: schoolWeekdays,
+            holidays: data.holidays,
+            includeToday: false
+        )
+    }
+
+    /// Nächster Tag mit tatsächlich stattfindendem Unterricht – unabhängig
+    /// von einem konfigurierten Berufsschultag ohne Stunden.
+    func nextInstructionDay(after date: Date = Date(), searchDays: Int = 120) -> (date: Date, lessons: [Lesson])? {
+        let start = DateKit.adding(days: 1, to: DateKit.startOfDay(date))
+        for offset in 0..<searchDays {
+            let day = DateKit.adding(days: offset, to: start)
+            let lessons = lessons(on: day).filter { $0.kind != .cancelled }
+            if !lessons.isEmpty { return (day, lessons) }
+        }
+        return nil
     }
 
     var previousSchoolDay: Date? {
@@ -153,17 +261,141 @@ extension SchoolStore {
     }
 
     var schoolDaysThisMonth: [Date] {
-        DateKit.schoolDays(inMonthOf: Date(), weekdays: schoolWeekdays, holidays: data.holidays)
+        schoolDays(inMonthOf: Date())
     }
 
     var schoolDaysRemainingInTerm: Int {
         guard let term = activeTerm else { return 0 }
-        return DateKit.countSchoolDays(
-            from: Date(),
-            to: term.end,
-            weekdays: schoolWeekdays,
-            holidays: data.holidays
+        let start = max(DateKit.startOfDay(Date()), term.start)
+        guard start <= term.end else { return 0 }
+        return schoolDayCount(from: start, to: term.end)
+    }
+
+    // MARK: - Schulblöcke & Berufsschultage
+
+    /// Alle tatsächlichen Berufsschultage in einem Zeitraum. Im automatischen
+    /// Modus stammen sie ausschließlich aus dem synchronisierten Stundenplan.
+    func schoolDays(from start: Date, to end: Date) -> [Date] {
+        var days: [Date] = []
+        var probe = DateKit.startOfDay(min(start, end))
+        let last = DateKit.startOfDay(max(start, end))
+        var safety = 0
+        while probe <= last && safety < 1500 {
+            if isSchoolDay(probe) { days.append(probe) }
+            probe = DateKit.adding(days: 1, to: probe)
+            safety += 1
+        }
+        return days
+    }
+
+    func schoolDayCount(from start: Date, to end: Date) -> Int {
+        if usesSyncedTimetable {
+            let first = DateKit.startOfDay(min(start, end))
+            let last = DateKit.startOfDay(max(start, end))
+            let days = Set(data.lessons.compactMap { lesson -> Date? in
+                guard lesson.origin == .webUntis,
+                      lesson.kind != .cancelled,
+                      let date = lesson.date else { return nil }
+                let day = DateKit.startOfDay(date)
+                guard day >= first, day <= last else { return nil }
+                guard DateKit.activeHoliday(on: day, holidays: data.holidays) == nil else { return nil }
+                return day
+            })
+            return days.count
+        }
+        return DateKit.countSchoolDays(from: start, to: end, weekdays: schoolWeekdays, holidays: data.holidays)
+    }
+
+    func schoolDays(inMonthOf date: Date) -> [Date] {
+        schoolDays(from: DateKit.startOfMonth(date), to: DateKit.endOfMonth(date))
+    }
+
+    /// Abstand in Tagen, innerhalb dessen zwei Schultage noch zum selben Block
+    /// zählen: Freitag bis Montag ist ein Wochenende, kein Blockwechsel.
+    static let schoolBlockGapDays = 3
+
+    /// Fasst aufeinanderfolgende Schultage zu Blöcken zusammen. Ein Wochenende
+    /// oder ein einzelner freier Tag trennt einen Block nicht.
+    func schoolBlocks(from start: Date, to end: Date) -> [SchoolBlock] {
+        let days = schoolDays(from: start, to: end)
+        var blocks: [SchoolBlock] = []
+        var current: [Date] = []
+
+        func finishBlock() {
+            guard !current.isEmpty else { return }
+            let lessons = current.reduce(0) { count, day in
+                count + lessons(on: day).filter { $0.kind != .cancelled }.count
+            }
+            blocks.append(SchoolBlock(days: current, lessonCount: lessons))
+            current = []
+        }
+
+        for day in days {
+            if let previous = current.last, DateKit.daysBetween(previous, day) > Self.schoolBlockGapDays {
+                finishBlock()
+            }
+            current.append(day)
+        }
+        finishBlock()
+        return blocks
+    }
+
+    func schoolBlock(containing date: Date) -> SchoolBlock? {
+        let start = DateKit.adding(days: -60, to: date)
+        let end = DateKit.adding(days: 60, to: date)
+        return schoolBlocks(from: start, to: end).first { $0.contains(date) }
+    }
+
+    var currentSchoolBlock: SchoolBlock? {
+        schoolBlock(containing: Date())
+    }
+
+    /// Laufender und kommende Blöcke. Der laufende Block behält seinen echten
+    /// Start, auch wenn er vor dem heutigen Tag begonnen hat.
+    var upcomingSchoolBlocks: [SchoolBlock] {
+        let today = DateKit.startOfDay(Date())
+        let blocks = schoolBlocks(
+            from: DateKit.adding(days: -60, to: today),
+            to: DateKit.adding(days: 240, to: today)
         )
+        return blocks.filter { $0.end >= today }
+    }
+
+    var nextSchoolBlock: SchoolBlock? {
+        upcomingSchoolBlocks.first
+    }
+
+    // MARK: - Lehrjahre
+
+    var trainingYears: [TrainingYear] { data.training.trainingYears }
+
+    var activeTrainingYear: TrainingYear? {
+        trainingYears.first { $0.contains(Date()) } ?? trainingYears.last
+    }
+
+    func trainingYear(containing date: Date) -> TrainingYear? {
+        trainingYears.first { $0.contains(date) }
+    }
+
+    func trainingYearIndex(for date: Date) -> Int {
+        data.training.yearIndex(on: date)
+    }
+
+    var trainingYearLabel: String { "\(data.training.yearIndex()). Lehrjahr" }
+
+    var schoolDaysRemainingInTrainingYear: Int {
+        guard let year = activeTrainingYear else { return 0 }
+        let start = DateKit.startOfDay(Date())
+        guard start <= year.end else { return 0 }
+        return schoolDayCount(from: max(start, year.start), to: year.end)
+    }
+
+    func grades(in year: TrainingYear) -> [Grade] {
+        data.grades.filter { year.contains($0.date) }
+    }
+
+    func exams(in year: TrainingYear) -> [Exam] {
+        data.exams.filter { year.contains($0.date) }
     }
 
     // MARK: - Noten
@@ -459,7 +691,8 @@ extension SchoolStore {
 
     var trainingProgress: Double { data.training.progress() }
     var trainingDaysRemaining: Int { data.training.daysRemaining() }
-    var trainingYear: Int { data.training.year() }
+    var trainingYearsCount: Int { data.training.years }
+    var trainingYear: Int { data.training.yearIndex() }
 
     // MARK: - Kennzahlen
 
@@ -467,13 +700,87 @@ extension SchoolStore {
     var unreadNotices: Int { data.notices.filter { !$0.isRead }.count }
 
     var dashboardSubtitle: String {
-        guard let term = activeTerm else { return "Willkommen bei SCHULWERK" }
-        return "\(term.name) · \(data.student.displayName)"
+        if let year = activeTrainingYear {
+            return "\(year.name) · \(data.student.displayName)"
+        }
+        return "Willkommen bei SCHULWERK"
     }
 
     // MARK: - WebUntis
 
     var webUntisState: WebUntisState { data.webUntis ?? WebUntisState() }
+
+    /// Übernimmt Ausfälle, Raum- und Lehrkraftwechsel aus dem Vertretungsplan
+    /// in die Tagesansicht. Nur WebUntis-Einträge werden verändert.
+    private func applyingWebUntisChanges(to lessons: [Lesson], on date: Date) -> [Lesson] {
+        let changes = webUntisChanges(on: date)
+        guard !changes.isEmpty else { return lessons }
+        return lessons.map { lesson in
+            guard lesson.origin == .webUntis else { return lesson }
+            let matching = changes.filter { change in
+                let overlaps = lesson.startMinutes < change.endMinutes && lesson.endMinutes > change.startMinutes
+                let sameStart = lesson.startMinutes == change.startMinutes
+                guard overlaps || sameStart else { return false }
+                if change.subject.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return true }
+                let lessonSubject = subjectName(lesson.subjectID)
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                    .lowercased()
+                let changeSubject = change.subject
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                    .lowercased()
+                return lessonSubject == changeSubject
+                    || lessonSubject.contains(changeSubject)
+                    || changeSubject.contains(lessonSubject)
+            }
+            guard let change = matching.sorted(by: { $0.kind.priority < $1.kind.priority }).first else {
+                return lesson
+            }
+            var updated = lesson
+            switch change.kind {
+            case .cancelled:
+                updated.kind = .cancelled
+            case .roomChange:
+                if !change.room.isEmpty { updated.room = change.room }
+            case .teacherChange:
+                if !change.teacher.isEmpty,
+                   !updated.note.localizedCaseInsensitiveContains(change.teacher) {
+                    updated.note = [updated.note, "Lehrkraft: \(change.teacher)"]
+                        .filter { !$0.isEmpty }
+                        .joined(separator: " · ")
+                }
+            case .substitution:
+                if !change.room.isEmpty { updated.room = change.room }
+                if !change.text.isEmpty, !updated.note.localizedCaseInsensitiveContains(change.text) {
+                    updated.note = [updated.note, change.text]
+                        .filter { !$0.isEmpty }
+                        .joined(separator: " · ")
+                }
+            case .shift:
+                if let shiftedDay = change.rescheduleDate,
+                   DateKit.isSameDay(shiftedDay, date),
+                   let start = change.rescheduleStartMinutes,
+                   let end = change.rescheduleEndMinutes {
+                    updated.startMinutes = start
+                    updated.endMinutes = end
+                } else {
+                    // Verschiebung auf einen anderen Tag: Am alten Termin findet
+                    // kein Unterricht statt. Der neue Termin kommt aus dem
+                    // Stundenplan, sofern WebUntis ihn dort ausweist.
+                    updated.kind = .cancelled
+                    updated.note = [updated.note, "Stunde verschoben"]
+                        .filter { !$0.isEmpty }
+                        .joined(separator: " · ")
+                }
+            case .exam:
+                updated.note = [updated.note, change.text.isEmpty ? "Prüfung" : change.text]
+                    .filter { !$0.isEmpty }
+                    .joined(separator: " · ")
+            case .added, .other:
+                break
+            }
+            return updated
+        }
+    }
 
     var webUntisImportedLessons: [Lesson] {
         data.lessons.filter { $0.origin == .webUntis }

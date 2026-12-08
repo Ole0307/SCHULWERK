@@ -1,9 +1,11 @@
 import SwiftUI
+import AppKit
 
 struct RootView: View {
     @Environment(SchoolStore.self) private var store
     @Environment(AppState.self) private var app
     @Environment(WebUntisCoordinator.self) private var webUntis
+    @Environment(LessonEventScheduler.self) private var lessonEvents
     @Environment(\.openWindow) private var openWindow
     @Environment(\.scenePhase) private var scenePhase
 
@@ -48,8 +50,15 @@ struct RootView: View {
                 .environment(app)
                 .interactiveDismissDisabled()
         }
+        .task { lessonEvents.start() }
         .onAppear {
             WindowBridge.shared.openQuickEntry = { openWindow(id: "quickEntry") }
+            WindowBridge.shared.openMainWindow = { openWindow(id: "main") }
+            NotificationCenterService.shared.handleOpen = { _ in
+                app.section = .schedule
+                NSApp.activate(ignoringOtherApps: true)
+                openWindow(id: "main")
+            }
             webUntis.start()
             store.ensureDirectories()
             if store.maybeCreateAutomaticBackup() {
@@ -58,6 +67,26 @@ struct RootView: View {
             DockBadge.update(store: store)
             NotificationCenterService.shared.refreshAuthorizationStatus()
             NotificationCenterService.shared.reschedule(store: store)
+            // Reproduzierbarer Test der Unterrichts-Einblendung:
+            // open dist/SCHULWERK.app --args --test-lesson-popup
+            if ProcessInfo.processInfo.arguments.contains("--test-lesson-popup") {
+                Task {
+                    try? await Task.sleep(nanoseconds: 2_000_000_000)
+                    LessonHUDController.shared.showPreview(store: store, appState: app)
+                }
+            }
+            // Reproduzierbarer Test der intelligenten Eingabe:
+            // open dist/SCHULWERK.app --args --test-smart-entry
+            if ProcessInfo.processInfo.arguments.contains("--test-smart-entry") {
+                Task {
+                    try? await Task.sleep(nanoseconds: 2_000_000_000)
+                    app.quickEntrySeed = QuickEntrySeed(
+                        text: "Prüfung in Netzwerktechnik nächsten Freitag"
+                    )
+                    NSApp.activate(ignoringOtherApps: true)
+                    openWindow(id: "quickEntry")
+                }
+            }
         }
         .onDisappear { store.flush() }
         .onChange(of: store.data.assignments) { _, _ in DockBadge.update(store: store) }
@@ -65,6 +94,7 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 webUntis.appDidBecomeActive()
+                lessonEvents.tick()
             } else {
                 store.flush()
             }

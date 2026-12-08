@@ -29,8 +29,90 @@ struct Exam: Codable, Hashable, Identifiable {
     var reminderEnabled = true
     var notes: String = ""
 
+    // MARK: Herkunft & WebUntis
+
+    var room: String = ""
+    var className: String = ""
+    var startMinutes: Int?
+    var endMinutes: Int?
+    var origin: EntryOrigin = .manual
+    var externalID: String?
+    var lastSyncedAt: Date?
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, subjectID, date, kind, topics, preparation, resultGrade, weight, reminderEnabled, notes
+        case room, className, startMinutes, endMinutes, origin, externalID, lastSyncedAt
+    }
+
+    init(
+        id: UUID = UUID(),
+        title: String,
+        subjectID: UUID,
+        date: Date,
+        kind: ExamKind = .classTest,
+        topics: String = "",
+        preparation: String = "",
+        resultGrade: Double? = nil,
+        weight: Double = 1.0,
+        reminderEnabled: Bool = true,
+        notes: String = "",
+        room: String = "",
+        className: String = "",
+        startMinutes: Int? = nil,
+        endMinutes: Int? = nil,
+        origin: EntryOrigin = .manual,
+        externalID: String? = nil,
+        lastSyncedAt: Date? = nil
+    ) {
+        self.id = id
+        self.title = title
+        self.subjectID = subjectID
+        self.date = date
+        self.kind = kind
+        self.topics = topics
+        self.preparation = preparation
+        self.resultGrade = resultGrade
+        self.weight = weight
+        self.reminderEnabled = reminderEnabled
+        self.notes = notes
+        self.room = room
+        self.className = className
+        self.startMinutes = startMinutes
+        self.endMinutes = endMinutes
+        self.origin = origin
+        self.externalID = externalID
+        self.lastSyncedAt = lastSyncedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        title = try container.decode(String.self, forKey: .title)
+        subjectID = try container.decode(UUID.self, forKey: .subjectID)
+        date = try container.decode(Date.self, forKey: .date)
+        kind = try container.decodeIfPresent(ExamKind.self, forKey: .kind) ?? .classTest
+        topics = try container.decodeIfPresent(String.self, forKey: .topics) ?? ""
+        preparation = try container.decodeIfPresent(String.self, forKey: .preparation) ?? ""
+        resultGrade = try container.decodeIfPresent(Double.self, forKey: .resultGrade)
+        weight = try container.decodeIfPresent(Double.self, forKey: .weight) ?? 1
+        reminderEnabled = try container.decodeIfPresent(Bool.self, forKey: .reminderEnabled) ?? true
+        notes = try container.decodeIfPresent(String.self, forKey: .notes) ?? ""
+        room = try container.decodeIfPresent(String.self, forKey: .room) ?? ""
+        className = try container.decodeIfPresent(String.self, forKey: .className) ?? ""
+        startMinutes = try container.decodeIfPresent(Int.self, forKey: .startMinutes)
+        endMinutes = try container.decodeIfPresent(Int.self, forKey: .endMinutes)
+        origin = try container.decodeIfPresent(EntryOrigin.self, forKey: .origin) ?? .manual
+        externalID = try container.decodeIfPresent(String.self, forKey: .externalID)
+        lastSyncedAt = try container.decodeIfPresent(Date.self, forKey: .lastSyncedAt)
+    }
+
     var isPast: Bool { date < DateKit.startOfDay(Date()) }
     var daysUntil: Int { DateKit.daysBetween(Date(), date) }
+    var isExternal: Bool { origin == .webUntis }
+    var timeRange: String? {
+        guard let startMinutes, let endMinutes else { return nil }
+        return "\(DateKit.time(startMinutes)) – \(DateKit.time(endMinutes))"
+    }
 }
 
 // MARK: - Aufgaben
@@ -87,6 +169,36 @@ struct Assignment: Codable, Hashable, Identifiable {
 
 // MARK: - Notizen & Klassenheft
 
+/// Inhaltliche Einordnung einer Notiz. Bewusst nur eine Erweiterung des
+/// bestehenden Notizsystems – keine zweite Notizendatenbank.
+enum NoteCategory: String, Codable, CaseIterable, Identifiable, Hashable {
+    case note, transcript, content, task, examPreparation, hint
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .note: return "Notiz"
+        case .transcript: return "Mitschrift"
+        case .content: return "Unterrichtsinhalt"
+        case .task: return "Aufgabe"
+        case .examPreparation: return "Prüfungsvorbereitung"
+        case .hint: return "Eigener Hinweis"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .note: return "note.text"
+        case .transcript: return "pencil.line"
+        case .content: return "book.pages"
+        case .task: return "checklist"
+        case .examPreparation: return "doc.text.magnifyingglass"
+        case .hint: return "lightbulb"
+        }
+    }
+}
+
 struct Note: Codable, Hashable, Identifiable {
     var id = UUID()
     var title: String
@@ -98,6 +210,15 @@ struct Note: Codable, Hashable, Identifiable {
     var updatedAt: Date = Date()
     var subjectID: UUID?
     var attachments: [Attachment] = []
+    /// Optionales Bezugsdatum, z. B. für Schnellnotizen aus der Menüleiste.
+    var date: Date?
+    /// Inhaltliche Einordnung – gruppiert die Notizen eines Fachs.
+    var category: NoteCategory = .note
+    /// Konkrete Unterrichtsstunde, aus der die Notiz entstanden ist.
+    var lessonID: UUID?
+    /// Lesbarer Stundenkontext („LF 8-1 · Raum 3.01 · 10:35 – 11:20“).
+    /// Bleibt erhalten, auch wenn der Stundenplan später neu synchronisiert wird.
+    var lessonContext: String = ""
 
     var preview: String {
         let plain = body
@@ -107,6 +228,33 @@ struct Note: Codable, Hashable, Identifiable {
             .replacingOccurrences(of: "\n", with: " ")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         return String(plain.prefix(180))
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, body, folder, tags, isPinned, createdAt, updatedAt
+        case subjectID, attachments, date, category, lessonID, lessonContext
+    }
+}
+
+// In einer Erweiterung, damit der Memberwise-Initialisierer erhalten bleibt.
+extension Note {
+    /// Ältere Sicherungen kennen Kategorie und Stundenbezug noch nicht.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        title = try container.decode(String.self, forKey: .title)
+        body = try container.decodeIfPresent(String.self, forKey: .body) ?? ""
+        folder = try container.decodeIfPresent(String.self, forKey: .folder) ?? "Allgemein"
+        tags = try container.decodeIfPresent([String].self, forKey: .tags) ?? []
+        isPinned = try container.decodeIfPresent(Bool.self, forKey: .isPinned) ?? false
+        createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
+        updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? createdAt
+        subjectID = try container.decodeIfPresent(UUID.self, forKey: .subjectID)
+        attachments = try container.decodeIfPresent([Attachment].self, forKey: .attachments) ?? []
+        date = try container.decodeIfPresent(Date.self, forKey: .date)
+        category = try container.decodeIfPresent(NoteCategory.self, forKey: .category) ?? .note
+        lessonID = try container.decodeIfPresent(UUID.self, forKey: .lessonID)
+        lessonContext = try container.decodeIfPresent(String.self, forKey: .lessonContext) ?? ""
     }
 }
 
@@ -132,6 +280,62 @@ struct AttendanceRecord: Codable, Hashable, Identifiable {
     var subjectID: UUID?
     var status: AttendanceStatus = .present
     var note: String = ""
+
+    // MARK: Herkunft & WebUntis
+
+    var startMinutes: Int?
+    var endMinutes: Int?
+    var origin: EntryOrigin = .manual
+    var externalID: String?
+    var lastSyncedAt: Date?
+
+    enum CodingKeys: String, CodingKey {
+        case id, date, lessonSlot, subjectID, status, note
+        case startMinutes, endMinutes, origin, externalID, lastSyncedAt
+    }
+
+    init(
+        id: UUID = UUID(),
+        date: Date,
+        lessonSlot: String = "",
+        subjectID: UUID? = nil,
+        status: AttendanceStatus = .present,
+        note: String = "",
+        startMinutes: Int? = nil,
+        endMinutes: Int? = nil,
+        origin: EntryOrigin = .manual,
+        externalID: String? = nil,
+        lastSyncedAt: Date? = nil
+    ) {
+        self.id = id
+        self.date = date
+        self.lessonSlot = lessonSlot
+        self.subjectID = subjectID
+        self.status = status
+        self.note = note
+        self.startMinutes = startMinutes
+        self.endMinutes = endMinutes
+        self.origin = origin
+        self.externalID = externalID
+        self.lastSyncedAt = lastSyncedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        date = try container.decode(Date.self, forKey: .date)
+        lessonSlot = try container.decodeIfPresent(String.self, forKey: .lessonSlot) ?? ""
+        subjectID = try container.decodeIfPresent(UUID.self, forKey: .subjectID)
+        status = try container.decodeIfPresent(AttendanceStatus.self, forKey: .status) ?? .present
+        note = try container.decodeIfPresent(String.self, forKey: .note) ?? ""
+        startMinutes = try container.decodeIfPresent(Int.self, forKey: .startMinutes)
+        endMinutes = try container.decodeIfPresent(Int.self, forKey: .endMinutes)
+        origin = try container.decodeIfPresent(EntryOrigin.self, forKey: .origin) ?? .manual
+        externalID = try container.decodeIfPresent(String.self, forKey: .externalID)
+        lastSyncedAt = try container.decodeIfPresent(Date.self, forKey: .lastSyncedAt)
+    }
+
+    var isExternal: Bool { origin == .webUntis }
 }
 
 struct AttendanceSummary {
@@ -361,4 +565,6 @@ struct SchoolData: Codable {
     /// Optionale WebUntis-Integration. Ältere Sicherungen ohne diesen Schlüssel
     /// bleiben vollständig lesbar.
     var webUntis: WebUntisState?
+    /// Dedupe-Status der Unterrichts-Einblendungen.
+    var lessonNotificationState: LessonNotificationState?
 }

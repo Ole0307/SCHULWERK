@@ -7,14 +7,28 @@ final class MockWebUntisAPI: WebUntisAPI {
     var session = WebUntisSession(sessionID: "SESSION-1", personType: 5, personID: 4711, classID: 12)
     var periods: [WebUntisPeriod] = []
     var substitutions: [WebUntisSubstitution] = []
+    var examTypes: [WebUntisExamType] = []
+    var examsByType: [Int: [WebUntisExam]] = [:]
+    var absences: [WebUntisAbsence] = []
+    var subjectElements: [WebUntisElement] = []
+    var classElements: [WebUntisElement] = []
 
     var authenticateError: WebUntisError?
     var timetableError: WebUntisError?
     var substitutionsError: WebUntisError?
+    /// Wird vor `substitutionsError` abgearbeitet: pro Aufruf ein Eintrag
+    /// (`nil` = Erfolg). So lassen sich abgelaufene Sitzungen simulieren, die
+    /// beim zweiten Versuch wieder funktionieren.
+    var substitutionsErrorSequence: [WebUntisError?] = []
+    var examTypesError: WebUntisError?
+    var examsError: WebUntisError?
+    var absencesError: WebUntisError?
 
     private(set) var authenticateCount = 0
     private(set) var logoutCount = 0
     private(set) var timetableRequests: [(elementID: Int, elementType: Int, start: Date, end: Date)] = []
+    private(set) var examRequests: [Int] = []
+    private(set) var absencesRequestCount = 0
 
     func authenticate() async throws -> WebUntisSession {
         authenticateCount += 1
@@ -33,8 +47,33 @@ final class MockWebUntisAPI: WebUntisAPI {
     }
 
     func substitutions(start: Date, end: Date) async throws -> [WebUntisSubstitution] {
+        if !substitutionsErrorSequence.isEmpty {
+            if let error = substitutionsErrorSequence.removeFirst() { throw error }
+            return substitutions
+        }
         if let substitutionsError { throw substitutionsError }
         return substitutions
+    }
+
+    func subjects() async throws -> [WebUntisElement] { subjectElements }
+
+    func classes() async throws -> [WebUntisElement] { classElements }
+
+    func examTypes() async throws -> [WebUntisExamType] {
+        if let examTypesError { throw examTypesError }
+        return examTypes
+    }
+
+    func exams(examTypeID: Int, start: Date, end: Date) async throws -> [WebUntisExam] {
+        examRequests.append(examTypeID)
+        if let examsError { throw examsError }
+        return examsByType[examTypeID] ?? []
+    }
+
+    func absences(start: Date, end: Date) async throws -> [WebUntisAbsence] {
+        absencesRequestCount += 1
+        if let absencesError { throw absencesError }
+        return absences
     }
 }
 
@@ -680,5 +719,532 @@ final class WebUntisTests: XCTestCase {
         XCTAssertEqual(period.su?.first?.identifier, 11)
         XCTAssertEqual(period.code?.value, "cancelled")
         XCTAssertEqual(WebUntisDateCodec.date(from: period.date.value).map(DateKit.weekdayNumber), 1, "7. Dezember 2026 ist ein Montag")
+    }
+
+    // MARK: Prüfungen, Abwesenheiten & Tagesplan
+
+    private func makeExamType() -> WebUntisExamType {
+        WebUntisExamType(id: WebUntisInt(3), name: "KA", longName: "Klassenarbeit")
+    }
+
+    private func makeExam(day: Date, type: WebUntisExamType) -> WebUntisExam {
+        WebUntisExam(
+            id: WebUntisInt(700),
+            classes: [WebUntisRef(id: 12, name: "FISI 12a")],
+            teachers: [WebUntisRef(id: 201, name: "MUE")],
+            students: nil,
+            subject: WebUntisRef(id: 101, name: "LF10", longName: "Lernfeld 10"),
+            rooms: [WebUntisRef(id: 301, name: "204")],
+            date: WebUntisInt(WebUntisDateCodec.code(for: day)),
+            startTime: WebUntisInt(800),
+            endTime: WebUntisInt(930),
+            name: WebUntisText("Netzwerke & Subnetting"),
+            text: nil
+        )
+    }
+
+    private func makeAbsence(day: Date, subjectID: Int = 101) -> WebUntisAbsence {
+        WebUntisAbsence(
+            date: WebUntisInt(WebUntisDateCodec.code(for: day)),
+            startTime: WebUntisInt(800),
+            endTime: WebUntisInt(930),
+            studentId: WebUntisText("EXT-42"),
+            subjectId: WebUntisInt(subjectID),
+            teacherIds: [WebUntisRef(id: 201, name: "MUE")],
+            studentGroup: nil,
+            status: WebUntisText("irregular"),
+            absenceReason: WebUntisText("Krankheit"),
+            absentTime: WebUntisInt(90),
+            excuseStatus: WebUntisText("1"),
+            user: WebUntisText("max.mustermann"),
+            checked: WebUntisText("1"),
+            invalid: nil
+        )
+    }
+
+    @MainActor
+    func testExamSyncImportsAndRemovesVanishedExams() async {
+        let api = MockWebUntisAPI()
+        let type = makeExamType()
+        api.examTypes = [type]
+        api.examsByType[type.identifier] = [makeExam(day: monday, type: type)]
+        let (store, coordinator, _) = makeCoordinator(api: api)
+
+        await assertSync(coordinator)
+        XCTAssertEqual(store.data.exams.filter(\.isExternal).count, 1)
+        XCTAssertEqual(store.data.exams.first?.origin, .webUntis)
+        XCTAssertEqual(store.data.exams.first?.room, "204")
+        XCTAssertEqual(store.data.exams.first?.startMinutes, 8 * 60)
+        XCTAssertEqual(store.webUntisState.lastSummary?.examsImported, 1)
+
+        // Ein späterer Abruf ohne die Prüfung entfernt nur den importierten Eintrag.
+        api.examsByType[type.identifier] = []
+        await assertSync(coordinator)
+        XCTAssertEqual(store.data.exams.filter(\.isExternal).count, 0)
+    }
+
+    @MainActor
+    func testExamSyncPreservesManualExamAndSkipsDuplicate() async {
+        let api = MockWebUntisAPI()
+        let type = makeExamType()
+        api.examTypes = [type]
+        api.examsByType[type.identifier] = [makeExam(day: monday, type: type)]
+        let (store, coordinator, _) = makeCoordinator(api: api)
+
+        var subject = Subject(name: "LF10", shortCode: "LF10")
+        subject.externalID = "101"
+        let manual = Exam(title: "Eigene Planung", subjectID: subject.id, date: monday)
+        store.update { data in
+            data.subjects.append(subject)
+            data.exams.append(manual)
+        }
+
+        await assertSync(coordinator)
+        XCTAssertEqual(store.data.exams.count, 1)
+        XCTAssertEqual(store.data.exams.first?.id, manual.id)
+        XCTAssertEqual(store.data.exams.first?.origin, .manual)
+    }
+
+    @MainActor
+    func testAbsenceSyncIsOptionalAndKeepsManualEntries() async {
+        let api = MockWebUntisAPI()
+        let (store, coordinator, _) = makeCoordinator(api: api)
+
+        await assertSync(coordinator)
+        XCTAssertEqual(api.absencesRequestCount, 0, "Abwesenheiten sind standardmäßig optional deaktiviert")
+
+        coordinator.updateState { $0.absencesSyncSetting = true }
+        api.absences = [makeAbsence(day: monday)]
+        await assertSync(coordinator)
+        XCTAssertEqual(api.absencesRequestCount, 1)
+        let imported = store.data.attendance.filter { $0.origin == .webUntis }
+        XCTAssertEqual(imported.count, 1)
+        XCTAssertEqual(imported.first?.status, .excused)
+        XCTAssertEqual(imported.first?.startMinutes, 8 * 60)
+
+        // Manueller Eintrag am selben Tag/Fach verhindert einen zweiten Import.
+        let manual = AttendanceRecord(date: monday, subjectID: imported.first?.subjectID, status: .present, note: "manuell")
+        store.update { $0.attendance.append(manual) }
+        await assertSync(coordinator)
+        XCTAssertEqual(store.data.attendance.filter { $0.origin == .webUntis }.count, 0)
+        XCTAssertTrue(store.data.attendance.contains { $0.id == manual.id })
+    }
+
+    @MainActor
+    func testEffectiveLessonsApplyCancellationAndRoomChange() {
+        let store = makeStore()
+        let subject = Subject(name: "LF10", shortCode: "LF10")
+        let day = monday
+        let lesson = Lesson(
+            weekday: DateKit.weekdayNumber(day),
+            startMinutes: 480,
+            endMinutes: 570,
+            subjectID: subject.id,
+            room: "204",
+            date: day,
+            origin: .webUntis
+        )
+        var state = WebUntisState()
+        state.changesSource = .substitutionAPI
+        state.changes = [
+            WebUntisChange(
+                key: "cancel",
+                kind: .cancelled,
+                date: day,
+                startMinutes: 480,
+                endMinutes: 570,
+                subject: "LF10",
+                firstSeenAt: Date(),
+                lastSeenAt: Date()
+            )
+        ]
+        store.update { data in
+            data.subjects = [subject]
+            data.lessons = [lesson]
+            data.webUntis = state
+        }
+        XCTAssertEqual(store.lessons(on: day).first?.kind, .cancelled)
+        XCTAssertNil(store.nextLesson(after: DateKit.date(on: day, minutes: 500)))
+
+        state.changes[0].kind = .roomChange
+        state.changes[0].room = "112"
+        store.update { $0.webUntis = state }
+        XCTAssertEqual(store.lessons(on: day).first?.room, "112")
+
+        state.changes[0].kind = .shift
+        state.changes[0].rescheduleDate = DateKit.adding(days: 1, to: day)
+        state.changes[0].rescheduleStartMinutes = 600
+        state.changes[0].rescheduleEndMinutes = 690
+        store.update { $0.webUntis = state }
+        XCTAssertEqual(store.lessons(on: day).first?.kind, .cancelled, "Eine auf einen anderen Tag verschobene Stunde darf am alten Termin nicht als normaler Unterricht erscheinen")
+    }
+
+    // MARK: Menüleisten-Zeitlogik
+
+    private func menuLesson(day: Date, start: Int, end: Int, subject: String = "LF10", cancelled: Bool = false) -> MenuBarLesson {
+        let subjectModel = Subject(name: subject, shortCode: subject)
+        var lesson = Lesson(
+            weekday: DateKit.weekdayNumber(day),
+            startMinutes: start,
+            endMinutes: end,
+            subjectID: subjectModel.id
+        )
+        if cancelled { lesson.kind = .cancelled }
+        return MenuBarLesson(lesson: lesson, date: day, subject: subject, teacher: "MUE")
+    }
+
+    private func testDay(_ year: Int, _ month: Int, _ day: Int) -> Date {
+        DateKit.calendar.date(from: DateComponents(year: year, month: month, day: day)) ?? Date()
+    }
+
+    func testMenuBarTimelineDistinguishesCurrentBreakAndUpcoming() {
+        let day = testDay(2026, 12, 7)
+        let first = menuLesson(day: day, start: 480, end: 570)
+        let second = menuLesson(day: day, start: 600, end: 690, subject: "Netzwerktechnik")
+
+        let during = MenuBarTimeline.status(now: DateKit.date(on: day, minutes: 495), today: [first, second], nextDay: nil)
+        XCTAssertEqual(during.phase.currentLesson?.subject, "LF10")
+        XCTAssertEqual(during.phase.nextLesson?.subject, "Netzwerktechnik")
+
+        let pause = MenuBarTimeline.status(now: DateKit.date(on: day, minutes: 585), today: [first, second], nextDay: nil)
+        if case .breakUntil(let until, let next) = pause.phase {
+            XCTAssertEqual(DateKit.minutesOfDay(until), 600)
+            XCTAssertEqual(next?.subject, "Netzwerktechnik")
+        } else {
+            XCTFail("Pause erwartet, war \(pause.phase)")
+        }
+
+        let before = MenuBarTimeline.status(now: DateKit.date(on: day, minutes: 450), today: [first, second], nextDay: nil)
+        if case .beforeSchool(let next) = before.phase {
+            XCTAssertEqual(next.subject, "LF10")
+        } else {
+            XCTFail("Vor dem Unterricht erwartet")
+        }
+    }
+
+    func testMenuBarTimelineHandlesEndOfDayAndNextSchoolDay() {
+        let day = testDay(2026, 12, 7)
+        let nextDay = testDay(2026, 12, 9)
+        let first = menuLesson(day: day, start: 480, end: 570)
+        let next = menuLesson(day: nextDay, start: 480, end: 570, subject: "IT-Systeme")
+
+        let after = MenuBarTimeline.status(
+            now: DateKit.date(on: day, minutes: 720),
+            today: [first],
+            nextDay: (nextDay, [next])
+        )
+        if case .finished(let nextDate, let nextLesson) = after.phase {
+            XCTAssertEqual(nextDate, nextDay)
+            XCTAssertEqual(nextLesson?.subject, "IT-Systeme")
+        } else {
+            XCTFail("Feierabend erwartet, war \(after.phase)")
+        }
+
+        let empty = MenuBarTimeline.status(now: DateKit.date(on: day, minutes: 540), today: [], nextDay: (nextDay, [next]))
+        if case .noLessonsToday(let nextDate, _) = empty.phase {
+            XCTAssertEqual(nextDate, nextDay)
+        } else {
+            XCTFail("Heute kein Unterricht erwartet")
+        }
+
+        let free = MenuBarTimeline.status(now: DateKit.date(on: day, minutes: 540), today: [], nextDay: nil, isSchoolDay: false)
+        if case .noSchool = free.phase {} else { XCTFail("Schulfreier Tag erwartet") }
+    }
+
+    func testMenuBarTimelineIgnoresCancelledLessonsAtBoundaries() {
+        let day = testDay(2026, 12, 7)
+        let cancelled = menuLesson(day: day, start: 480, end: 570, subject: "Ausfall", cancelled: true)
+        let later = menuLesson(day: day, start: 600, end: 690)
+
+        let atStart = MenuBarTimeline.status(now: DateKit.date(on: day, minutes: 480), today: [cancelled, later], nextDay: nil)
+        XCTAssertNil(atStart.phase.currentLesson)
+        if case .beforeSchool(let next) = atStart.phase {
+            XCTAssertEqual(next.subject, "LF10")
+        } else {
+            XCTFail("Ausfall darf nicht als laufender Unterricht gelten")
+        }
+
+        let atEnd = MenuBarTimeline.status(now: DateKit.date(on: day, minutes: 690), today: [later], nextDay: nil)
+        if case .finished = atEnd.phase {} else { XCTFail("Exaktes Stundenende muss Feierabend sein") }
+
+        let inCancelledGap = MenuBarTimeline.status(now: DateKit.date(on: day, minutes: 570), today: [cancelled, later], nextDay: nil)
+        if case .breakUntil(let until, let next) = inCancelledGap.phase {
+            XCTAssertEqual(DateKit.minutesOfDay(until), 600)
+            XCTAssertEqual(next?.subject, "LF10")
+        } else {
+            XCTFail("Nach einem Ausfall muss die Pause bis zur nächsten Stunde gelten, war \(inCancelledGap.phase)")
+        }
+    }
+
+    // MARK: Sitzung, Status & Bereiche (Regressionen)
+
+    @MainActor
+    func testExpiredSessionIsRenewedAndSyncIsRetried() async {
+        let api = MockWebUntisAPI()
+        api.periods = [makePeriod(day: monday)]
+        api.substitutions = [makeSubstitution(type: "cancel", day: Date())]
+        api.substitutionsErrorSequence = [.sessionExpired]
+        let (store, coordinator, _) = makeCoordinator(api: api)
+
+        await assertSync(coordinator)
+
+        XCTAssertEqual(store.webUntisState.status, .ready)
+        XCTAssertNil(store.webUntisState.lastError)
+        XCTAssertEqual(store.webUntisState.changesSource, .substitutionAPI, "Der zweite Versuch muss den Vertretungsplan liefern")
+        XCTAssertEqual(api.authenticateCount, 2, "Nach der abgelaufenen Sitzung wird genau einmal neu angemeldet und der Lauf wiederholt")
+        XCTAssertEqual(api.logoutCount, 2)
+        XCTAssertEqual(store.webUntisImportedLessonCount, 1)
+        XCTAssertEqual(store.webUntisState.badge(isSyncing: false), .connected)
+    }
+
+    @MainActor
+    func testPersistentSessionExpiryMarksConnectionFailedAndKeepsData() async {
+        let api = MockWebUntisAPI()
+        api.periods = [makePeriod(day: monday)]
+        let (store, coordinator, _) = makeCoordinator(api: api)
+        await assertSync(coordinator)
+        let lessonsBefore = store.webUntisImportedLessonCount
+
+        api.substitutionsError = .sessionExpired
+        await assertSyncFails(coordinator)
+
+        XCTAssertEqual(store.webUntisState.status, .failed)
+        XCTAssertFalse(store.webUntisState.isConnected, "Eine abgelaufene Sitzung darf nicht als verbunden gelten")
+        XCTAssertEqual(store.webUntisState.badge(isSyncing: false), .failed)
+        XCTAssertNil(store.webUntisState.permissionNote, "Eine abgelaufene Sitzung ist keine fehlende Bereichsberechtigung")
+        XCTAssertTrue(store.webUntisState.lastError?.contains("Sitzung") == true)
+        XCTAssertEqual(api.authenticateCount, 3, "Ein Versuch vorab plus zwei Versuche der Wiederholung")
+        XCTAssertEqual(store.webUntisImportedLessonCount, lessonsBefore, "Bereits synchronisierte Daten bleiben erhalten")
+    }
+
+    @MainActor
+    func testPermissionDeniedIsNotReportedAsExpiredSession() async {
+        let api = MockWebUntisAPI()
+        api.periods = [makePeriod(day: monday, code: "cancelled")]
+        api.substitutionsError = .permissionDenied("no right for substitutions")
+        let (store, coordinator, _) = makeCoordinator(api: api)
+
+        await assertSync(coordinator)
+
+        XCTAssertEqual(store.webUntisState.status, .ready)
+        XCTAssertNil(store.webUntisState.lastError)
+        let note = store.webUntisState.permissionNote ?? ""
+        XCTAssertTrue(note.contains("nicht freigegeben"))
+        XCTAssertFalse(note.localizedCaseInsensitiveContains("sitzung"), "Ein Rechtfehler darf nicht wie eine abgelaufene Sitzung klingen")
+        XCTAssertNil(store.webUntisState.syncWarnings)
+        XCTAssertEqual(store.webUntisState.changesSource, .timetable)
+        XCTAssertEqual(store.webUntisState.badge(isSyncing: false), .connected)
+    }
+
+    @MainActor
+    func testFailedExamAreaDoesNotBlockTimetable() async {
+        let api = MockWebUntisAPI()
+        api.periods = [makePeriod(day: monday)]
+        api.examTypes = [WebUntisExamType(id: WebUntisInt(1), name: "KA", longName: "Klassenarbeit")]
+        api.examsError = .server("Prüfungsdienst nicht verfügbar")
+        let (store, coordinator, _) = makeCoordinator(api: api)
+
+        await assertSync(coordinator)
+
+        XCTAssertEqual(store.webUntisImportedLessonCount, 1, "Ein Fehler bei Prüfungen darf den Stundenplan nicht blockieren")
+        XCTAssertEqual(store.webUntisState.status, .ready)
+        XCTAssertNil(store.webUntisState.permissionNote)
+        XCTAssertEqual(store.webUntisState.badge(isSyncing: false), .connected)
+        XCTAssertTrue(store.webUntisState.syncWarnings?.contains { $0.contains("Prüfungen") } == true)
+    }
+
+    // MARK: Echte Serverantworten (Regression: -8509 ist auch „no right“)
+
+    /// Der Schulserver antwortet auf nicht freigegebene Methoden mit
+    /// {"code":-8509,"message":"no right for getSubstitutions()"}.
+    /// Das ist eine fehlende Berechtigung und keine abgelaufene Sitzung.
+    func testServerNoRightWithCode8509IsPermissionNotSession() {
+        let error = WebUntisClient.mapRPCError(
+            ["code": -8509, "message": "no right for getSubstitutions()"],
+            method: "getSubstitutions"
+        )
+        guard case .permissionDenied(let detail) = error else {
+            return XCTFail("Erwartet: permissionDenied, erhalten: \(error)")
+        }
+        XCTAssertEqual(detail, "no right for getSubstitutions()")
+        XCTAssertTrue(error.isPermissionIssue)
+        XCTAssertFalse(error.isSessionIssue, "Ein Rechtfehler darf keinen erneuten Login auslösen")
+    }
+
+    /// Die echte abgelaufene bzw. unbekannte Sitzung dieses Servers lautet
+    /// {"code":-8520,"message":"not authenticated"}.
+    func testServerNotAuthenticatedIsSessionExpired() {
+        let error = WebUntisClient.mapRPCError(
+            ["code": -8520, "message": "not authenticated"],
+            method: "getTimetable"
+        )
+        XCTAssertTrue(error.isSessionExpired, "not authenticated muss als Sitzungsfehler gelten")
+        XCTAssertFalse(error.isPermissionIssue)
+    }
+
+    func testClientDoesNotReauthenticateWhenServerReportsMissingRight() async throws {
+        let credentials = WebUntisCredentials(server: "mmbbs-hannover", school: "mmbbs-hannover", username: "max", password: "geheim")
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [MockURLProtocol.self]
+        let client = try WebUntisClient(credentials: credentials, session: URLSession(configuration: configuration))
+
+        var authenticateCount = 0
+        var substitutionCount = 0
+
+        MockURLProtocol.handler = { request in
+            let body = (try? JSONSerialization.jsonObject(with: MockURLProtocol.bodyData(request) ?? Data())) as? [String: Any]
+            let method = body?["method"] as? String ?? ""
+            let json: String
+            switch method {
+            case "authenticate":
+                authenticateCount += 1
+                json = #"{"jsonrpc":"2.0","id":"1","result":{"sessionId":"SESSION","personType":5,"personId":37610,"klasseId":3462}}"#
+            case "getSubstitutions":
+                substitutionCount += 1
+                json = #"{"jsonrpc":"2.0","id":"2","error":{"code":-8509,"message":"no right for getSubstitutions()"}}"#
+            default:
+                json = #"{"jsonrpc":"2.0","id":"3","result":[]}"#
+            }
+            return (
+                HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: ["Content-Type": "application/json"])!,
+                Data(json.utf8)
+            )
+        }
+        defer { MockURLProtocol.handler = nil }
+
+        _ = try await client.authenticate()
+        do {
+            _ = try await client.substitutions(start: Date(), end: Date())
+            XCTFail("Der Aufruf hätte einen Berechtigungsfehler liefern müssen")
+        } catch let error as WebUntisError {
+            XCTAssertTrue(error.isPermissionIssue)
+            XCTAssertFalse(error.isSessionExpired)
+        }
+        XCTAssertEqual(authenticateCount, 1, "Ein Rechtfehler darf keine Neuanmeldung auslösen")
+        XCTAssertEqual(substitutionCount, 1, "Es darf keinen zweiten, flachen Versuch geben")
+        await client.logout()
+    }
+
+    func testClientReauthenticatesOnNotAuthenticated() async throws {
+        let credentials = WebUntisCredentials(server: "mmbbs-hannover", school: "mmbbs-hannover", username: "max", password: "geheim")
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [MockURLProtocol.self]
+        let client = try WebUntisClient(credentials: credentials, session: URLSession(configuration: configuration))
+
+        var authenticateCount = 0
+        var timetableCount = 0
+
+        MockURLProtocol.handler = { request in
+            let body = (try? JSONSerialization.jsonObject(with: MockURLProtocol.bodyData(request) ?? Data())) as? [String: Any]
+            let method = body?["method"] as? String ?? ""
+            let json: String
+            switch method {
+            case "authenticate":
+                authenticateCount += 1
+                json = #"{"jsonrpc":"2.0","id":"1","result":{"sessionId":"SESSION","personType":5,"personId":37610}}"#
+            case "getTimetable":
+                timetableCount += 1
+                if timetableCount == 1 {
+                    json = #"{"jsonrpc":"2.0","id":"2","error":{"code":-8520,"message":"not authenticated"}}"#
+                } else {
+                    json = #"{"jsonrpc":"2.0","id":"3","result":[]}"#
+                }
+            default:
+                json = #"{"jsonrpc":"2.0","id":"4","result":{}}"#
+            }
+            return (
+                HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+                Data(json.utf8)
+            )
+        }
+        defer { MockURLProtocol.handler = nil }
+
+        _ = try await client.authenticate()
+        let periods = try await client.timetable(elementID: 3462, elementType: 1, start: Date(), end: Date())
+        XCTAssertTrue(periods.isEmpty)
+        XCTAssertEqual(authenticateCount, 2, "not authenticated muss genau eine Neuanmeldung auslösen")
+        XCTAssertEqual(timetableCount, 2)
+        await client.logout()
+    }
+
+    /// Schülerkonto dieses Schulservers: Stundenplan und Stammdaten sind
+    /// freigegeben, Vertretungsplan, Prüfungen und Abwesenheiten nicht.
+    /// Der Lauf muss trotzdem erfolgreich sein und den Stundenplan importieren.
+    @MainActor
+    func testStudentAccountWithoutOptionalRightsStillSyncsTimetable() async {
+        let api = MockWebUntisAPI()
+        api.periods = [makePeriod(day: monday, code: "cancelled")]
+        api.substitutionsError = .permissionDenied("no right for getSubstitutions()")
+        api.examTypesError = .permissionDenied("no right for getExamTypes()")
+        api.absencesError = .permissionDenied("no right for getTimetableWithAbsences()")
+        let (store, coordinator, _) = makeCoordinator(api: api)
+        store.update { $0.webUntis?.absencesSyncSetting = true }
+
+        await assertSync(coordinator)
+
+        XCTAssertEqual(store.webUntisImportedLessonCount, 1)
+        XCTAssertEqual(store.webUntisState.status, .ready)
+        XCTAssertNil(store.webUntisState.lastError)
+        XCTAssertTrue(store.webUntisState.isConnected)
+        XCTAssertEqual(store.webUntisState.badge(isSyncing: false), .connected)
+        XCTAssertEqual(store.webUntisState.changesSource, .timetable)
+
+        let notes = store.webUntisState.permissionNotes ?? []
+        XCTAssertEqual(notes.count, 3, "Jeder gesperrte Bereich wird einzeln ausgewiesen")
+        XCTAssertTrue(notes.contains { $0.contains("Vertretungsplan") && $0.contains("no right for getSubstitutions()") })
+        XCTAssertTrue(notes.contains { $0.contains("Prüfungen") && $0.contains("no right for getExamTypes()") })
+        XCTAssertTrue(notes.contains { $0.contains("Abwesenheiten") && $0.contains("no right for getTimetableWithAbsences()") })
+        XCTAssertFalse(notes.contains { $0.localizedCaseInsensitiveContains("sitzung") })
+        XCTAssertNil(store.webUntisState.syncWarnings, "Berechtigungen sind keine technischen Warnungen")
+    }
+
+    func testDiagnosticsRedactPasswordAndSessionIDs() {
+        XCTAssertEqual(WebUntisDiagnostics.sessionLabel(nil), "keine")
+        XCTAssertEqual(WebUntisDiagnostics.sessionLabel("GEHEIME-SESSION-123"), "len=19")
+        XCTAssertFalse(WebUntisDiagnostics.sessionLabel("GEHEIME-SESSION-123").contains("GEHEIM"))
+
+        let names = WebUntisDiagnostics.parameterNames(["user": "max", "password": "streng-geheim", "client": "SCHULWERK"])
+        XCTAssertEqual(names, "client,password,user")
+        XCTAssertFalse(names.contains("streng-geheim"))
+    }
+
+    func testBadgePrefersFailureOverConnectedFlag() {
+        var state = WebUntisState()
+        state.server = "https://mese.webuntis.com"
+        state.school = "mese"
+        state.username = "max"
+        state.isConnected = true
+        state.status = .failed
+        state.lastError = "Die WebUntis-Sitzung ist abgelaufen."
+
+        XCTAssertEqual(state.badge(isSyncing: false), .failed, "Fehler hat Vorrang vor dem grünen Verbunden-Status")
+        XCTAssertEqual(state.badge(isSyncing: true), .syncing)
+
+        state.status = .ready
+        state.lastError = nil
+        XCTAssertEqual(state.badge(isSyncing: false), .connected)
+        XCTAssertEqual(state.badge(isSyncing: true), .syncing)
+    }
+
+    @MainActor
+    func testMenuBarQuickNoteIsPersisted() {
+        let store = makeStore()
+        let subject = Subject(name: "Lernfeld 10", shortCode: "LF10")
+        store.data.subjects = [subject]
+
+        let saved = MenuBarQuickNote.save(
+            text: "  Subnetting wiederholen\nÜbungsblatt 3  ",
+            subjectID: subject.id,
+            date: Date(),
+            in: store
+        )
+
+        XCTAssertNotNil(saved)
+        XCTAssertEqual(store.data.notes.count, 1)
+        XCTAssertEqual(store.data.notes.first?.title, "Subnetting wiederholen")
+        XCTAssertEqual(store.data.notes.first?.subjectID, subject.id)
+        XCTAssertNotNil(store.data.notes.first?.date)
+        XCTAssertNil(MenuBarQuickNote.save(text: "   ", subjectID: nil, date: nil, in: store))
+        XCTAssertEqual(store.data.notes.count, 1, "Leere Notizen werden nicht gespeichert")
     }
 }

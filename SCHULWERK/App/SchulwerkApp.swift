@@ -5,30 +5,44 @@ import AppKit
 struct SchulwerkApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var store: SchoolStore
-    @State private var appState = AppState()
+    @State private var appState: AppState
     @State private var webUntis: WebUntisCoordinator
+    @State private var lessonEvents: LessonEventScheduler
 
     init() {
         let store = SchoolStore()
+        let appState = AppState()
         _store = State(initialValue: store)
+        _appState = State(initialValue: appState)
         _webUntis = State(initialValue: WebUntisCoordinator(store: store))
+        _lessonEvents = State(initialValue: LessonEventScheduler(store: store, appState: appState))
+        AppRuntime.shared.configure(
+            store: store,
+            appState: appState,
+            webUntis: _webUntis.wrappedValue,
+            lessonEvents: _lessonEvents.wrappedValue
+        )
     }
 
     var body: some Scene {
-        WindowGroup("SCHULWERK", id: "main") {
+        Window("SCHULWERK", id: "main") {
             RootView()
                 .environment(store)
                 .environment(appState)
                 .environment(webUntis)
+                .environment(lessonEvents)
                 .frame(minWidth: 1060, minHeight: 680)
         }
         .defaultSize(width: 1340, height: 880)
+        // Beim Start im Hintergrundmodus entsteht kein unnötiges Hauptfenster.
+        // Das Menüleistensymbol ist eine eigene Szene und bleibt verfügbar.
+        .defaultLaunchBehavior(AppRuntime.isBackgroundLaunch(store: store) ? .suppressed : .presented)
         .commands {
             AppCommands(store: store, state: appState)
         }
 
         Window("Schnelleingabe", id: "quickEntry") {
-            QuickEntryView()
+            SmartQuickEntryView()
                 .environment(store)
                 .environment(appState)
                 .environment(webUntis)
@@ -43,7 +57,7 @@ struct SchulwerkApp: App {
                 .environment(appState)
                 .environment(webUntis)
         } label: {
-            Label("SCHULWERK", systemImage: "graduationcap.fill")
+            MenuBarLabel()
         }
         .menuBarExtraStyle(.window)
 
@@ -52,22 +66,67 @@ struct SchulwerkApp: App {
                 .environment(store)
                 .environment(appState)
                 .environment(webUntis)
+                .environment(lessonEvents)
         }
     }
 }
 
+/// Das Label erscheint beim Start auch ohne Hauptfenster und setzt deshalb die
+/// Fensterbrücken – so funktionieren globaler Hotkey und Menüleisten-Aktionen
+/// ebenfalls im Hintergrundmodus.
+private struct MenuBarLabel: View {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Label("SCHULWERK", systemImage: "graduationcap.fill")
+            .onAppear {
+                WindowBridge.shared.openQuickEntry = { openWindow(id: "quickEntry") }
+                WindowBridge.shared.openMainWindow = { openWindow(id: "main") }
+                NotificationCenterService.shared.handleOpen = { _ in
+                    AppRuntime.shared.appState?.section = .schedule
+                    NSApp.activate(ignoringOtherApps: true)
+                    openWindow(id: "main")
+                }
+            }
+    }
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.regular)
-        GlobalHotKeyCenter.shared.install {
-            NSApp.activate(ignoringOtherApps: true)
-            WindowBridge.shared.openQuickEntry?()
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        if let store = AppRuntime.shared.store {
+            AppBehaviorController.shared.apply(store: store, hideWindows: false)
         }
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        AppRuntime.shared.startBackgroundServices()
+        AppTestHooks.runIfRequested()
+        GlobalHotKeyCenter.shared.install {
+            NSApp.activate(ignoringOtherApps: true)
+            if let openQuickEntry = WindowBridge.shared.openQuickEntry {
+                openQuickEntry()
+            } else {
+                WindowBridge.shared.openMainWindow?()
+            }
+        }
+        // Reproduzierbarer Test der Benachrichtigungsidentität:
+        // open dist/SCHULWERK.app --args --test-notification
+        if ProcessInfo.processInfo.arguments.contains("--test-notification") {
+            Task {
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                await NotificationCenterService.shared.sendTestNotification()
+            }
+        }
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        guard let store = AppRuntime.shared.store else { return false }
+        if AppRuntime.shared.isBackgroundMode { return false }
+        return !store.effectiveAppBehavior.keepInBackgroundOnClose
+    }
 
     func applicationWillTerminate(_ notification: Notification) {
+        AppRuntime.shared.stop()
         NotificationCenterService.shared.clearPending()
     }
 }

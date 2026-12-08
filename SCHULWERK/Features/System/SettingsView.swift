@@ -5,17 +5,18 @@ import UserNotifications
 // MARK: - Aufbau
 
 enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
-    case appearance, dashboard, notifications, formats, school, integrations, backup, data, about
+    case general, appearance, dashboard, notifications, formats, school, integrations, backup, data, about
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
+        case .general: return "Allgemein"
         case .appearance: return "Darstellung"
         case .dashboard: return "Dashboard"
         case .notifications: return "Benachrichtigungen"
         case .formats: return "Formate & Noten"
-        case .school: return "Schule & Halbjahre"
+        case .school: return "Schule & Ausbildung"
         case .integrations: return "Integrationen"
         case .backup: return "Sicherung"
         case .data: return "Daten"
@@ -25,6 +26,7 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
 
     var symbol: String {
         switch self {
+        case .general: return "gearshape.2.fill"
         case .appearance: return "paintbrush.fill"
         case .dashboard: return "square.grid.2x2.fill"
         case .notifications: return "bell.badge.fill"
@@ -39,6 +41,7 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
 
     var tint: Color {
         switch self {
+        case .general: return .blue
         case .appearance: return .purple
         case .dashboard: return .blue
         case .notifications: return .orange
@@ -197,6 +200,8 @@ struct SettingsView: View {
     @ViewBuilder
     private var detail: some View {
         switch section {
+        case .general:
+            SettingsGeneralSection()
         case .appearance:
             SettingsAppearanceSection()
         case .dashboard:
@@ -271,6 +276,139 @@ struct SettingsExplanation: View {
         }
         .padding(9)
         .background(Color.swInset, in: RoundedRectangle(cornerRadius: SWRadius.sm, style: .continuous))
+    }
+}
+
+// MARK: - Allgemein
+
+private struct SettingsGeneralSection: View {
+    @Environment(SchoolStore.self) private var store
+    @State private var behavior = AppBehaviorController.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: SWSpacing.lg) {
+            SWCard("App-Verhalten", symbol: "macwindow", tint: .blue) {
+                VStack(alignment: .leading, spacing: SWSpacing.sm) {
+                    SettingsFieldRow(
+                        "Darstellung",
+                        note: "Im Hintergrundmodus verschwindet das Dock-Symbol. Das Menüleistensymbol bleibt dauerhaft verfügbar."
+                    ) {
+                        Picker("Darstellung", selection: backgroundModeBinding) {
+                            Text("Normal").tag(false)
+                            Text("Hintergrund").tag(true)
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .frame(width: 190)
+                    }
+
+                    Divider().opacity(0.5)
+
+                    Toggle("Hauptfenster beim Schließen im Hintergrund behalten", isOn: keepInBackgroundBinding)
+                        .toggleStyle(.switch)
+                        .controlSize(.small)
+                    Toggle("Hintergrundsynchronisation aktiv", isOn: backgroundSyncBinding)
+                        .toggleStyle(.switch)
+                        .controlSize(.small)
+                    Toggle("Synchronisationsstatus in der Menüleiste anzeigen", isOn: showSyncStatusBinding)
+                        .toggleStyle(.switch)
+                        .controlSize(.small)
+                }
+            }
+
+            SWCard("Beim Anmelden", symbol: "power", tint: .green) {
+                VStack(alignment: .leading, spacing: SWSpacing.sm) {
+                    Toggle("SCHULWERK beim Anmelden starten", isOn: launchAtLoginBinding)
+                        .toggleStyle(.switch)
+                        .controlSize(.small)
+
+                    HStack(spacing: 5) {
+                        Image(systemName: launchAtLoginSymbol)
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(launchAtLoginSymbol == "checkmark.circle.fill" ? .green : .secondary)
+                        Text(behavior.launchAtLoginStatusText)
+                            .font(SWFont.caption)
+                            .foregroundStyle(.secondary)
+                        Spacer(minLength: 0)
+                        if behavior.launchAtLoginStatus == .requiresApproval {
+                            Button("Systemeinstellungen öffnen") {
+                                behavior.openLoginItemsSettings()
+                            }
+                            .buttonStyle(.link)
+                            .font(SWFont.caption)
+                        }
+                    }
+
+                    if let error = behavior.lastError {
+                        Text(error)
+                            .font(SWFont.caption)
+                            .foregroundStyle(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+
+            SettingsExplanation(
+                symbol: "info.circle",
+                text: "Im Hintergrundmodus läuft SCHULWERK als ein einziger Prozess ohne Dock-Symbol weiter. Scheduler, WebUntis-Synchronisation, Erinnerungen und Unterrichtsereignisse sind nicht vom Hauptfenster abhängig. Beenden lässt sich die App jederzeit über das Menüleistensymbol."
+            )
+        }
+        .onAppear { behavior.refreshLaunchAtLogin() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            behavior.refreshLaunchAtLogin()
+        }
+    }
+
+    private var launchAtLoginSymbol: String {
+        behavior.launchAtLoginStatus == .enabled ? "checkmark.circle.fill" : "circle"
+    }
+
+    private func update(_ mutate: (inout AppBehaviorSettings) -> Void) {
+        var settings = store.effectiveAppBehavior
+        mutate(&settings)
+        store.data.settings.appBehavior = settings
+    }
+
+    private var backgroundModeBinding: Binding<Bool> {
+        Binding(
+            get: { store.effectiveAppBehavior.backgroundMode },
+            set: { newValue in
+                update { $0.backgroundMode = newValue }
+                AppBehaviorController.shared.apply(store: store)
+                AppRuntime.shared.applyBackgroundSyncPreference()
+            }
+        )
+    }
+
+    private var keepInBackgroundBinding: Binding<Bool> {
+        Binding(
+            get: { store.effectiveAppBehavior.keepInBackgroundOnClose },
+            set: { newValue in update { $0.keepInBackgroundOnClose = newValue } }
+        )
+    }
+
+    private var backgroundSyncBinding: Binding<Bool> {
+        Binding(
+            get: { store.effectiveAppBehavior.backgroundSyncEnabled },
+            set: { newValue in
+                update { $0.backgroundSyncEnabled = newValue }
+                AppRuntime.shared.applyBackgroundSyncPreference()
+            }
+        )
+    }
+
+    private var showSyncStatusBinding: Binding<Bool> {
+        Binding(
+            get: { store.effectiveAppBehavior.showSyncStatus },
+            set: { newValue in update { $0.showSyncStatus = newValue } }
+        )
+    }
+
+    private var launchAtLoginBinding: Binding<Bool> {
+        Binding(
+            get: { behavior.launchAtLoginEnabled },
+            set: { behavior.setLaunchAtLogin($0) }
+        )
     }
 }
 
@@ -617,8 +755,22 @@ private struct SettingsDashboardSection: View {
 
 private struct SettingsNotificationsSection: View {
     @Environment(SchoolStore.self) private var store
+    @Environment(AppState.self) private var app
 
     private var service: NotificationCenterService { .shared }
+
+    /// Der Unterrichtsassistent ist optional gespeichert, damit ältere
+    /// Sicherungen weiterhin laden.
+    private var lessonSettings: Binding<LessonNotificationSettings> {
+        Binding(
+            get: { store.effectiveLessonNotifications },
+            set: { newValue in
+                store.update { data in
+                    data.settings.lessonNotifications = newValue
+                }
+            }
+        )
+    }
 
     var body: some View {
         @Bindable var store = store
@@ -702,10 +854,121 @@ private struct SettingsNotificationsSection: View {
                 }
             }
 
+            SWCard("Unterrichtsassistent", symbol: "sparkles", tint: .indigo) {
+                VStack(spacing: SWSpacing.sm) {
+                    SettingsFieldRow("Unterrichtspopups", note: "Kontextbezogene Einblendungen bei Unterrichtswechseln.") {
+                        Toggle("", isOn: lessonSettings.enabled)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                    }
+                    Divider().opacity(0.5)
+                    SettingsFieldRow("Unterrichtsbeginn", note: "Fach, Raum, Lehrkraft und Zeit.") {
+                        Toggle("", isOn: lessonSettings.showLessonStart)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                    }
+                    Divider().opacity(0.5)
+                    SettingsFieldRow("Unterrichtsende", note: "Mit Ausblick auf die nächste Stunde.") {
+                        Toggle("", isOn: lessonSettings.showLessonEnd)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                    }
+                    Divider().opacity(0.5)
+                    SettingsFieldRow("Pausen", note: "Dauer der Pause und was danach kommt.") {
+                        Toggle("", isOn: lessonSettings.showBreak)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                    }
+                    Divider().opacity(0.5)
+                    SettingsFieldRow("Vorschau nächste Stunde", note: "Zehn Minuten vorher, nur bei längeren Pausen.") {
+                        Toggle("", isOn: lessonSettings.showNextLesson)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                    }
+                    Divider().opacity(0.5)
+                    SettingsFieldRow("Raumänderungen", note: "Alter und neuer Raum.") {
+                        Toggle("", isOn: lessonSettings.showRoomChange)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                    }
+                    Divider().opacity(0.5)
+                    SettingsFieldRow("Vertretungen", note: "Wenn eine andere Lehrkraft unterrichtet.") {
+                        Toggle("", isOn: lessonSettings.showTeacherChange)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                    }
+                    Divider().opacity(0.5)
+                    SettingsFieldRow("Ausfälle", note: "Ausgefallenes Fach und nächste echte Stunde.") {
+                        Toggle("", isOn: lessonSettings.showCancellation)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                    }
+                }
+            }
+
+            SWCard("Darstellung & Ruhezeiten", symbol: "rectangle.on.rectangle", tint: .purple) {
+                VStack(spacing: SWSpacing.sm) {
+                    SettingsFieldRow("Anzeigedauer", note: "Nach dieser Zeit verschwindet die Einblendung automatisch.") {
+                        HStack(spacing: SWSpacing.xs) {
+                            Slider(value: lessonSettings.hudDuration, in: 4...15, step: 1)
+                                .frame(width: 160)
+                            Text("\(Int(store.effectiveLessonNotifications.hudDuration)) s")
+                                .font(SWFont.secondary)
+                                .monospacedDigit()
+                                .frame(width: 34, alignment: .trailing)
+                        }
+                    }
+                    Divider().opacity(0.5)
+                    SettingsFieldRow("Animationen", note: "Dezentes Ein- und Ausblenden.") {
+                        Toggle("", isOn: lessonSettings.animationsEnabled)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                    }
+                    Divider().opacity(0.5)
+                    SettingsFieldRow("Im Hintergrund", note: "Native macOS-Mitteilung, wenn die App nicht aktiv ist.") {
+                        Toggle("", isOn: lessonSettings.nativeNotificationsInBackground)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                    }
+                    Divider().opacity(0.5)
+                    SettingsFieldRow("Ruhezeiten", note: "In diesem Zeitraum keine Einblendungen.") {
+                        HStack(spacing: SWSpacing.xs) {
+                            Toggle("", isOn: lessonSettings.quietHoursEnabled)
+                                .labelsHidden()
+                                .toggleStyle(.switch)
+                            Picker("Von", selection: lessonSettings.quietFromHour) {
+                                ForEach(0...23, id: \.self) { hour in
+                                    Text(String(format: "%02d:00", hour)).tag(hour)
+                                }
+                            }
+                            .labelsHidden()
+                            .frame(width: 82)
+                            Text("bis")
+                                .font(SWFont.secondary)
+                                .foregroundStyle(.secondary)
+                            Picker("Bis", selection: lessonSettings.quietToHour) {
+                                ForEach(0...23, id: \.self) { hour in
+                                    Text(String(format: "%02d:00", hour)).tag(hour)
+                                }
+                            }
+                            .labelsHidden()
+                            .frame(width: 82)
+                        }
+                    }
+                    Divider().opacity(0.5)
+                    SettingsFieldRow("Vorschau", note: "Zeigt die Einblendung sofort, ohne den Stundenplan zu verändern.") {
+                        Button("Vorschau anzeigen") {
+                            LessonHUDController.shared.showPreview(store: store, appState: app)
+                        }
+                        .buttonStyle(SWSecondaryButtonStyle())
+                    }
+                }
+            }
+
             SettingsExplanation(
                 symbol: "info.circle.fill",
-                text: "Benachrichtigungen werden ausschließlich lokal geplant. Die App muss dafür im Hintergrund nicht laufen.",
-                tint: .orange
+                text: "Unterrichtspopups erscheinen als eigene SCHULWERK-Einblendung, solange die App aktiv ist. Läuft sie im Hintergrund oder ist der Mac gesperrt, wird – falls erlaubt – eine native Mitteilung zugestellt. Jedes Ereignis wird genau einmal angezeigt.",
+                tint: .indigo
             )
         }
         .onChange(of: store.data.settings.notificationsEnabled) { _, _ in reschedule() }

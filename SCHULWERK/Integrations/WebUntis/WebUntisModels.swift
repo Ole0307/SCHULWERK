@@ -41,6 +41,9 @@ struct WebUntisSyncSummary: Codable, Hashable {
     var changesSource: WebUntisChangesSource
     var durationSeconds: Double
     var warnings: [String] = []
+    /// Optional, damit ältere gespeicherte Zusammenfassungen weiter laden.
+    var examsImported: Int?
+    var absencesImported: Int?
 
     var headline: String {
         var parts = ["\(lessonsImported) \(lessonsImported == 1 ? "Stunde" : "Stunden")"]
@@ -77,9 +80,25 @@ struct WebUntisState: Codable, Hashable {
     var syncOnLaunch = true
     var autoSyncEnabled = true
     var syncIntervalMinutes = 15
+
+    // Optionale Synchronisationsbereiche. Optionale Speicherfelder halten
+    // bestehende Daten aus früheren Versionen kompatibel.
+    var timetableSyncSetting: Bool?
+    var substitutionsSyncSetting: Bool?
+    var examsSyncSetting: Bool?
+    var absencesSyncSetting: Bool?
+
+    var syncTimetableEnabled: Bool { timetableSyncSetting ?? true }
+    var syncSubstitutionsEnabled: Bool { substitutionsSyncSetting ?? true }
+    var syncExamsEnabled: Bool { examsSyncSetting ?? true }
+    var syncAbsencesEnabled: Bool { absencesSyncSetting ?? false }
     var status: WebUntisConnectionStatus = .notConfigured
     var lastSyncAt: Date?
     var lastSuccessfulSyncAt: Date?
+    /// Zeitpunkt der letzten erfolgreichen Anmeldung. Belegt, dass die
+    /// Zugangsdaten vom Server akzeptiert wurden – unabhängig davon, ob eine
+    /// spätere Synchronisation oder ein einzelner Bereich scheitert.
+    var authenticatedAt: Date?
     var lastError: String?
     var lastErrorAt: Date?
 
@@ -87,13 +106,22 @@ struct WebUntisState: Codable, Hashable {
     var changes: [WebUntisChange] = []
     var changesSource: WebUntisChangesSource = .notFetched
     var changesFetchedAt: Date?
+    /// Nur echte Berechtigungsfehler einzelner Bereiche (z. B. gesperrter
+    /// Vertretungsplan) – niemals abgelaufene Sitzungen.
     var permissionNote: String?
+    /// Alle Berechtigungshinweise, falls mehrere Bereiche gesperrt sind.
+    var permissionNotes: [String]?
+    /// Nicht berechtigungsbedingte Warnungen des letzten Laufs (Netzwerk,
+    /// fehlgeschlagene optionale Bereiche).
+    var syncWarnings: [String]?
 
     var lastSummary: WebUntisSyncSummary?
     var syncHistory: [WebUntisSyncLogEntry] = []
     var timetableWindowStart: Date?
     var timetableWindowEnd: Date?
     var timetableUpdatedAt: Date?
+    var examsUpdatedAt: Date?
+    var absencesUpdatedAt: Date?
 
     var isConfigured: Bool {
         !school.trimmingCharacters(in: .whitespaces).isEmpty
@@ -115,12 +143,42 @@ struct WebUntisState: Codable, Hashable {
     }
 
     var nextSyncAt: Date? {
-        guard isConnected, autoSyncEnabled else { return nil }
+        guard isConfigured, autoSyncEnabled else { return nil }
         guard let base = lastSuccessfulSyncAt ?? lastSyncAt else { return nil }
         let interval = TimeInterval(max(5, syncIntervalMinutes) * 60)
         return base.addingTimeInterval(interval)
     }
 
+}
+
+/// Anzeigezustand der Verbindung. Bewusst getrennt von `isConnected`, damit
+/// eine fehlgeschlagene Synchronisation nicht weiter als „Verbunden“ gilt.
+enum WebUntisConnectionBadge: Equatable {
+    case syncing
+    case failed
+    case connected
+    case disconnected
+
+    var title: String {
+        switch self {
+        case .syncing: return "Synchronisiert …"
+        case .failed: return "Fehler"
+        case .connected: return "Verbunden"
+        case .disconnected: return "Nicht verbunden"
+        }
+    }
+}
+
+extension WebUntisState {
+    /// „Verbunden“ erscheint nur, wenn der letzte Lauf tatsächlich
+    /// funktioniert hat. Ein Fehler oder eine abgelaufene Sitzung hat Vorrang.
+    func badge(isSyncing: Bool) -> WebUntisConnectionBadge {
+        if isSyncing { return .syncing }
+        if status == .failed || lastError != nil { return .failed }
+        return isConnected ? .connected : .disconnected
+    }
+
+    var hasStoredCredentials: Bool { isConfigured && credentialKey != nil }
 }
 
 // MARK: - Vertretungen

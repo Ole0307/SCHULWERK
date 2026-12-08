@@ -44,7 +44,8 @@ enum DefaultCatalog {
         ("Wirtschaft & Sozialkunde", "building.columns", 7)
     ]
 
-    /// Zwei Halbjahre rund um den aktuellen Stichtag (Schuljahr ab August).
+    /// Zwei Berufsschulhalbjahre rund um den Stichtag (Schuljahr ab August).
+    /// Die Ausbildungsstruktur selbst basiert auf Lehrjahren.
     static func terms(around date: Date = Date(), existingIDs: [UUID] = []) -> [SchoolTerm] {
         let calendar = DateKit.calendar
         let year = calendar.component(.year, from: date)
@@ -54,12 +55,12 @@ enum DefaultCatalog {
             calendar.date(from: DateComponents(year: year, month: month, day: day)) ?? date
         }
         let first = SchoolTerm(
-            name: "1. Halbjahr \(startYear)/\(startYear + 1)",
+            name: "1. Berufsschulhalbjahr \(startYear)/\(startYear + 1)",
             start: makeDate(startYear, 8, 1),
             end: makeDate(startYear + 1, 1, 31)
         )
         let second = SchoolTerm(
-            name: "2. Halbjahr \(startYear)/\(startYear + 1)",
+            name: "2. Berufsschulhalbjahr \(startYear)/\(startYear + 1)",
             start: makeDate(startYear + 1, 2, 1),
             end: makeDate(startYear + 1, 7, 31)
         )

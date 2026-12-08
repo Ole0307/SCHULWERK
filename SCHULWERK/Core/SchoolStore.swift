@@ -88,6 +88,7 @@ final class SchoolStore {
         }
         ensureDirectories()
         migrateDashboardWidgetsIfNeeded()
+        migrateTrainingStructureIfNeeded()
         if seededDemo { saveImmediately() }
     }
 
@@ -113,6 +114,29 @@ final class SchoolStore {
             widgets[index].order = index
         }
         data.settings.dashboard.widgets = widgets
+    }
+
+    /// Ergänzt bestehende Daten um die dreijährige Ausbildungsstruktur. Noten,
+    /// Stunden, Prüfungen und Meilensteine bleiben unverändert.
+    private func migrateTrainingStructureIfNeeded() {
+        var changed = false
+        if data.training.durationYears == nil {
+            data.training.durationYears = 3
+            changed = true
+        }
+        if data.training.endDate <= DateKit.startOfDay(data.training.startDate) {
+            let start = DateKit.startOfDay(data.training.startDate)
+            data.training.endDate = DateKit.adding(
+                days: -1,
+                to: DateKit.adding(months: 12 * data.training.years, to: start)
+            )
+            changed = true
+        }
+        if data.schemaVersion < 2 {
+            data.schemaVersion = 2
+            changed = true
+        }
+        if changed { saveImmediately() }
     }
 
     // MARK: - Pfade
@@ -286,6 +310,7 @@ final class SchoolStore {
         suppressAutosave = true
         data = restored
         suppressAutosave = false
+        migrateTrainingStructureIfNeeded()
         saveImmediately()
         statusMessage = "Sicherung wiederhergestellt"
     }
@@ -339,6 +364,7 @@ final class SchoolStore {
             suppressAutosave = true
             data = imported
             suppressAutosave = false
+            migrateTrainingStructureIfNeeded()
             saveImmediately()
         case .merge:
             merge(imported)

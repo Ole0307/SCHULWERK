@@ -20,7 +20,8 @@ SCHULWERK ist eine native SwiftUI-App ohne externe Abhängigkeiten. Ziel der Arc
 ├──────────────────────────────────────────────┤
 │ Integrationen                                │
 │  WebUntisClient (JSON-RPC), Mapper,          │
-│  SyncEngine, Coordinator, Keychain           │
+│  SyncEngine, Coordinator, Keychain,          │
+│  MenuBarTimeline                             │
 ├──────────────────────────────────────────────┤
 │ Modelle (Codable, Hashable, Identifiable)    │
 │  SchoolData → Subjects, Teachers, Lessons,   │
@@ -77,9 +78,10 @@ Die Kerne importieren kein SwiftUI und sind vollständig unit-getestet. Die WebU
 
 1. Der `WebUntisCoordinator` liest die Konfiguration aus `SchoolData.webUntis`, holt das Passwort aus dem Schlüsselbund und erzeugt einen `WebUntisClient`.
 2. Der Client meldet sich per `authenticate` an, hält die `JSESSIONID` nur im Speicher und ruft `getTimetable` sowie `getSubstitutions` ab.
-3. `WebUntisMapper` bildet Perioden und Vertretungen auf `Lesson`/`WebUntisChange` ab. Importierte Stunden sind datiert und deterministisch identifiziert.
-4. `WebUntisSyncEngine` ersetzt ausschließlich Einträge mit `origin == .webUntis` im Synchronisationsfenster, erkennt Duplikate gegen manuelle Stunden und führt Vertretungen mit `firstSeenAt`/`isNew` zusammen.
-5. Der Koordinator plant die Automatik (Start, Intervall, Rückkehr in die App) und schreibt Status, Verlauf und Fehler in den Store. Fehler lassen den Datenbestand unverändert.
+3. `WebUntisMapper` bildet Perioden, Vertretungen, Prüfungen und Abwesenheiten auf `Lesson`, `WebUntisChange`, `Exam` bzw. `AttendanceRecord` ab. Importierte Daten sind datiert und deterministisch identifiziert.
+4. `WebUntisSyncEngine` ersetzt ausschließlich Einträge mit `origin == .webUntis` im jeweiligen Fenster, erkennt Duplikate gegen manuelle Einträge und führt Vertretungen mit `firstSeenAt`/`isNew` zusammen. Jeder Bereich (Stundenplan, Vertretungen, Prüfungen, Abwesenheiten) ist einzeln schaltbar; Fehler eines optionalen Bereichs lassen dessen lokale Daten unverändert.
+5. `StoreQueries.lessons(on:)` wendet Ausfälle und Raumwechsel auf den tatsächlichen Tagesplan an; `MenuBarTimeline` berechnet daraus laufende Stunde, Pause, Feierabend und nächsten Unterricht.
+6. Der Koordinator plant die Automatik (Start, Intervall, Rückkehr in die App), liest den Schlüsselbund nie auf dem Main-Thread und schreibt Status, Verlauf und Fehler in den Store.
 
 Details: [`WEBUNTIS.md`](WEBUNTIS.md). Das ist die Grundlage dafür, dass die Tests ohne laufende App und ohne UI laufen.
 
@@ -106,7 +108,7 @@ Die Screens komponieren nur diese Bausteine. Dadurch bleiben Light/Dark, Kontras
 
 ## Tests
 
-`SchulwerkTests/CoreTests.swift` und `SchulwerkTests/WebUntisTests.swift` nutzen XCTest (67 Tests). Persistenz-Tests erzeugen einen `SchoolStore(directory: temp)` und löschen das Verzeichnis wieder. WebUntis-Tests verwenden Mock-APIs und `URLProtocol`; sie benötigen keine echten Zugangsdaten. Es gibt keine UI-Tests; die visuelle Prüfung erfolgt über Screenshots der laufenden App mit `--demo` und `SCHULWERK_SECTION`.
+`SchulwerkTests/CoreTests.swift` und `SchulwerkTests/WebUntisTests.swift` nutzen XCTest (75 Tests). Persistenz-Tests erzeugen einen `SchoolStore(directory: temp)` und löschen das Verzeichnis wieder. WebUntis-Tests verwenden Mock-APIs und `URLProtocol`; sie benötigen keine echten Zugangsdaten. Es gibt keine UI-Tests; die visuelle Prüfung erfolgt über Screenshots der laufenden App mit `--demo` und `SCHULWERK_SECTION`.
 
 ## Entscheidungen und Alternativen
 

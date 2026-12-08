@@ -76,6 +76,10 @@ struct DashboardView: View {
                 .accessibilityLabel("Dashboard-Widgets anpassen")
             }
 
+            if let overview = SmartOverview.build(store: store) {
+                overviewCard(overview)
+            }
+
             if orderedWidgets.isEmpty {
                 SWCard {
                     SWEmptyState(
@@ -186,7 +190,7 @@ struct DashboardView: View {
                 heroMetric(
                     title: "Durchschnitt",
                     value: GradingEngine.display(store.overallAverage, system: store.gradeSystem),
-                    detail: store.overallAverage == nil ? "Noch keine Noten" : "Aktuelles Halbjahr",
+                    detail: store.overallAverage == nil ? "Noch keine Noten" : "Aktuelles Lehrjahr",
                     symbol: "chart.bar.fill"
                 ) {
                     app.section = .grades
@@ -220,8 +224,8 @@ struct DashboardView: View {
     }
 
     private var heroSubtitle: String {
-        if let term = store.activeTerm {
-            return "\(term.name) · \(store.data.student.program)"
+        if let year = store.activeTrainingYear {
+            return "\(year.name) · \(store.data.student.program)"
         }
         return store.data.student.program
     }
@@ -407,7 +411,7 @@ struct DashboardView: View {
                 SWEmptyState(
                     symbol: "calendar.badge.exclamationmark",
                     title: "Keine Schultage",
-                    message: "Lege Berufsschultage in den Einstellungen fest.",
+                    message: "Verbinde WebUntis oder lege Berufsschultage in den Einstellungen fest.",
                     actionTitle: "Einstellungen",
                     action: { app.section = .settings }
                 )
@@ -611,7 +615,7 @@ struct DashboardView: View {
                     HStack(spacing: SWSpacing.sm) {
                         SWGradeBadge(grade: store.overallAverage, system: store.gradeSystem, size: 52)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Halbjahresdurchschnitt")
+                            Text("Lehrjahresdurchschnitt")
                                 .font(SWFont.caption)
                                 .foregroundStyle(.secondary)
                             Text(GradingEngine.displayLong(store.overallAverage ?? 0, system: store.gradeSystem))
@@ -823,6 +827,98 @@ struct DashboardView: View {
                     Spacer()
                 }
             }
+        }
+    }
+
+    // MARK: - Dein Überblick
+
+    private func overviewCard(_ summary: SmartOverview.Summary) -> some View {
+        SWCard(padding: SWSpacing.md) {
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(spacing: 5) {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(store.accentColor)
+                    Text("DEIN ÜBERBLICK")
+                        .font(.system(size: 9, weight: .bold))
+                        .tracking(0.8)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Text("\(summary.totalOpenCount) offen")
+                        .font(SWFont.tiny)
+                        .foregroundStyle(.tertiary)
+                }
+
+                ForEach(summary.items) { item in
+                    Button {
+                        openOverviewItem(item)
+                    } label: {
+                        HStack(spacing: SWSpacing.xs) {
+                            Image(systemName: item.symbol)
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundStyle(overviewTint(item.kind))
+                                .frame(width: 18, height: 18)
+                                .background(overviewTint(item.kind).opacity(0.10), in: Circle())
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(item.title)
+                                    .font(SWFont.bodyStrong)
+                                    .lineLimit(1)
+                                Text(item.subtitle)
+                                    .font(SWFont.tiny)
+                                    .foregroundStyle(item.kind == .overdue ? Color.red : Color.secondary)
+                                    .lineLimit(1)
+                            }
+                            Spacer(minLength: 4)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 9, weight: .semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .padding(.vertical, 3)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                if summary.hiddenCount > 0 {
+                    HStack {
+                        Text("+ \(summary.hiddenCount) weitere offene Einträge")
+                            .font(SWFont.tiny)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Aufgaben") { app.section = .tasks }
+                            .buttonStyle(.link)
+                            .font(SWFont.tiny)
+                    }
+                    .padding(.top, 2)
+                }
+            }
+        }
+    }
+
+    private func overviewTint(_ kind: SmartOverview.Kind) -> Color {
+        switch kind {
+        case .overdue: return .red
+        case .dueSoon: return .orange
+        case .exam: return .pink
+        case .task: return .blue
+        case .reminder: return .teal
+        }
+    }
+
+    private func openOverviewItem(_ item: SmartOverview.Item) {
+        switch item.target {
+        case .tasks:
+            app.selectedTaskID = item.targetID
+            app.section = .tasks
+        case .homework:
+            app.selectedTaskID = item.targetID
+            app.section = .homework
+        case .exams:
+            app.selectedExamID = item.targetID
+            app.section = .exams
+        case .calendar:
+            app.selectedCalendarDate = item.date ?? Date()
+            app.section = .calendar
         }
     }
 

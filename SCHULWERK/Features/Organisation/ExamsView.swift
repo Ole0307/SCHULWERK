@@ -299,6 +299,9 @@ struct ExamsView: View {
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                     SWBadge(text: exam.kind.title, tint: subject.map { Color(hex: $0.colorHex) } ?? .pink)
+                    if exam.isExternal {
+                        SWBadge(text: "WebUntis", tint: .indigo, symbol: "arrow.triangle.2.circlepath")
+                    }
                     if !isUpcoming, linkedGrade == nil {
                         SWBadge(text: "Ergebnis fehlt", tint: .orange, symbol: "exclamationmark")
                     }
@@ -330,6 +333,21 @@ struct ExamsView: View {
                         .foregroundStyle(.secondary)
                     if exam.weight != 1 {
                         Text("· Gewichtung \(weightString(exam.weight))")
+                            .font(SWFont.caption)
+                            .foregroundStyle(.tertiary)
+                    }
+                    if !exam.room.isEmpty {
+                        Text("· Raum \(exam.room)")
+                            .font(SWFont.caption)
+                            .foregroundStyle(.tertiary)
+                    }
+                    if !exam.className.isEmpty {
+                        Text("· \(exam.className)")
+                            .font(SWFont.caption)
+                            .foregroundStyle(.tertiary)
+                    }
+                    if let start = exam.startMinutes {
+                        Text("· \(DateKit.time(start))" + (exam.endMinutes.map { "–\(DateKit.time($0))" } ?? ""))
                             .font(SWFont.caption)
                             .foregroundStyle(.tertiary)
                     }
@@ -514,6 +532,9 @@ private struct ExamEditorSheet: View {
             HStack {
                 Label(existing == nil ? "Neue Prüfung" : "Prüfung bearbeiten", systemImage: "doc.text.magnifyingglass")
                     .font(SWFont.sectionTitle)
+                if existing?.isExternal == true {
+                    SWBadge(text: "WebUntis", tint: .indigo, symbol: "arrow.triangle.2.circlepath")
+                }
                 Spacer()
                 Button {
                     dismiss()
@@ -532,6 +553,13 @@ private struct ExamEditorSheet: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: SWSpacing.md) {
+                    if existing?.isExternal == true {
+                        Label("Diese Prüfung stammt aus WebUntis. Beim Speichern wird sie zu einem lokalen Eintrag und nicht mehr automatisch aktualisiert.", systemImage: "arrow.triangle.2.circlepath")
+                            .font(SWFont.caption)
+                            .foregroundStyle(.indigo)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
                     labeledField("Titel") {
                         TextField("z. B. Netzwerke & Subnetting", text: $draft.title)
                             .textFieldStyle(.roundedBorder)
@@ -666,6 +694,11 @@ private struct ExamEditorSheet: View {
         var exam = draft
         exam.title = title
         exam.weight = weight
+        if existing?.isExternal == true {
+            exam.origin = .manual
+            exam.externalID = nil
+            exam.lastSyncedAt = nil
+        }
         store.upsert(exam, in: \.exams)
         if let existing, var linked = store.data.grades.first(where: { $0.examID == existing.id }) {
             linked.title = title

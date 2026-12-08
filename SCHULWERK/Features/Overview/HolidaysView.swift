@@ -113,7 +113,7 @@ struct HolidaysView: View {
 
     private var statusTint: Color {
         if todayHoliday != nil { return .orange }
-        if DateKit.isSchoolDay(Date(), weekdays: store.schoolWeekdays, holidays: store.data.holidays) { return store.accentColor }
+        if store.isSchoolDay(Date()) { return store.accentColor }
         return .secondary
     }
 

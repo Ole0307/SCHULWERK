@@ -12,6 +12,9 @@ final class WebUntisClient: WebUntisAPI {
     private let urlSession: URLSession
     private let decoder = JSONDecoder()
     private var sessionID: String?
+    /// Laufende Neuanmeldung. Parallele Anfragen teilen sich dieselbe Sitzung,
+    /// statt mehrfach gleichzeitig `authenticate` aufzurufen.
+    private var reauthTask: Task<WebUntisSession, Error>?
 
     init(credentials: WebUntisCredentials, session: URLSession? = nil) throws {
         guard let baseURL = WebUntisServer.normalizedBaseURL(from: credentials.server) else {
@@ -46,7 +49,26 @@ final class WebUntisClient: WebUntisAPI {
     // MARK: - Sitzung
 
     func authenticate() async throws -> WebUntisSession {
-        try await login()
+        try await renewSession()
+    }
+
+    var hasActiveSession: Bool { sessionID != nil }
+
+    /// Meldet genau einmal neu an, auch wenn mehrere Anfragen parallel einen
+    /// Sitzungsfehler melden. Die übrigen Aufrufer warten auf dieselbe Sitzung.
+    private func renewSession() async throws -> WebUntisSession {
+        if let reauthTask {
+            WebUntisDiagnostics.log("auth ↻ wartet auf laufende Neuanmeldung")
+            return try await reauthTask.value
+        }
+        WebUntisDiagnostics.log("auth → Neuanmeldung (single-flight) server=\(baseURL.host ?? "?") school=\(credentials.school)")
+        let task = Task { [weak self] () throws -> WebUntisSession in
+            guard let self else { throw WebUntisError.unauthorized }
+            return try await self.login()
+        }
+        reauthTask = task
+        defer { reauthTask = nil }
+        return try await task.value
     }
 
     @discardableResult
@@ -58,18 +80,29 @@ final class WebUntisClient: WebUntisAPI {
         ]
         let session: WebUntisSession = try await send("authenticate", params: params, requiresSession: false)
         guard !session.sessionID.isEmpty else {
+            WebUntisDiagnostics.log("auth ✕ Antwort ohne sessionId")
             throw WebUntisError.invalidCredentials(nil)
         }
         sessionID = session.sessionID
+        WebUntisDiagnostics.log(
+            "auth ✓ personType=\(session.personType) personId=\(session.personID) "
+                + "klasseId=\(session.classID.map(String.init) ?? "–") session=\(WebUntisDiagnostics.sessionLabel(session.sessionID))"
+        )
         return session
     }
 
     func logout() async {
+        if let reauthTask {
+            _ = try? await reauthTask.value
+        }
         guard sessionID != nil else { return }
+        WebUntisDiagnostics.log("auth → logout session=\(WebUntisDiagnostics.sessionLabel(sessionID))")
         do {
             let _: WebUntisEmptyResult = try await send("logout", params: [:], requiresSession: true)
+            WebUntisDiagnostics.log("auth ✓ logout")
         } catch {
             // Ein fehlgeschlagenes Logout darf die App nicht behindern.
+            WebUntisDiagnostics.log("auth ✕ logout fehlgeschlagen")
         }
         sessionID = nil
     }
@@ -92,17 +125,10 @@ final class WebUntisClient: WebUntisAPI {
             "subjectFields": ["id", "name", "longname", "externalkey"],
             "teacherFields": ["id", "name", "longname", "externalkey"]
         ]
-        do {
-            let periods: [WebUntisPeriod] = try await call("getTimetable", params: ["options": options])
-            return periods
-        } catch let error as WebUntisError {
-            // Manche Server erwarten die Optionen direkt statt unter „options“.
-            guard !error.isNetworkIssue, !error.isAuthenticationIssue, !error.isPermissionIssue, !error.isRateLimited else {
-                throw error
-            }
-            let periods: [WebUntisPeriod] = try await call("getTimetable", params: options)
-            return periods
-        }
+        // Die offizielle Schnittstelle erwartet die Optionen unter „options“.
+        // Ein flacher Zweitversuch wurde früher als „Method not found“
+        // beantwortet und hat den ursprünglichen Fehler verdeckt.
+        return try await call("getTimetable", params: ["options": options])
     }
 
     func substitutions(start: Date, end: Date) async throws -> [WebUntisSubstitution] {
@@ -114,14 +140,52 @@ final class WebUntisClient: WebUntisAPI {
         return try await call("getSubstitutions", params: params)
     }
 
+    // MARK: - Stammdaten, Prüfungen & Abwesenheiten
+
+    func subjects() async throws -> [WebUntisElement] {
+        try await call("getSubjects", params: [:])
+    }
+
+    func classes() async throws -> [WebUntisElement] {
+        try await call("getKlassen", params: [:])
+    }
+
+    func examTypes() async throws -> [WebUntisExamType] {
+        try await call("getExamTypes", params: [:])
+    }
+
+    func exams(examTypeID: Int, start: Date, end: Date) async throws -> [WebUntisExam] {
+        let params: [String: Any] = [
+            "examTypeId": examTypeID,
+            "startDate": WebUntisDateCodec.code(for: start),
+            "endDate": WebUntisDateCodec.code(for: end)
+        ]
+        return try await call("getExams", params: params)
+    }
+
+    func absences(start: Date, end: Date) async throws -> [WebUntisAbsence] {
+        let options: [String: Any] = [
+            "startDate": WebUntisDateCodec.code(for: start),
+            "endDate": WebUntisDateCodec.code(for: end)
+        ]
+        // Auch hier gilt ausschließlich die dokumentierte Form unter „options“.
+        let result: WebUntisAbsencesResult = try await call(
+            "getTimetableWithAbsences",
+            params: ["options": options]
+        )
+        return result.periodsWithAbsences
+    }
+
     // MARK: - JSON-RPC
 
     private func call<T: Decodable>(_ method: String, params: [String: Any], allowReauthenticate: Bool = true) async throws -> T {
         do {
             return try await send(method, params: params, requiresSession: true)
-        } catch WebUntisError.sessionExpired where allowReauthenticate && sessionID != nil {
+        } catch WebUntisError.sessionExpired where allowReauthenticate {
             // Abgelaufene Sitzung: genau einmal neu anmelden und wiederholen.
-            _ = try await login()
+            // Die neue Sitzung wird mit parallelen Anfragen geteilt.
+            WebUntisDiagnostics.log("rpc ↻ \(method) Sitzung abgelaufen → Neuanmeldung und Wiederholung")
+            _ = try await renewSession()
             return try await send(method, params: params, requiresSession: true)
         }
     }
@@ -143,6 +207,12 @@ final class WebUntisClient: WebUntisAPI {
             )
         }
 
+        WebUntisDiagnostics.log(
+            "rpc → \(method) params=[\(WebUntisDiagnostics.parameterNames(params))] "
+                + "session=\(requiresSession ? WebUntisDiagnostics.sessionLabel(sessionID) : "ohne") "
+                + "host=\(baseURL.host ?? "?")"
+        )
+
         let payload: [String: Any] = [
             "id": "SW-\(UUID().uuidString.prefix(8))",
             "method": method,
@@ -162,11 +232,19 @@ final class WebUntisClient: WebUntisAPI {
         }
 
         guard let http = response as? HTTPURLResponse else { throw WebUntisError.invalidResponse }
+        WebUntisDiagnostics.log(
+            "rpc ← \(method) HTTP \(http.statusCode) \(WebUntisDiagnostics.describeResponse(data, method: method))"
+        )
         if http.statusCode == 429 { throw WebUntisError.rateLimited }
         if http.statusCode == 401 || http.statusCode == 403 { throw WebUntisError.unauthorized }
         guard (200...299).contains(http.statusCode) else { throw WebUntisError.http(http.statusCode) }
 
-        return try Self.decodeResult(data: data, decoder: decoder, method: method)
+        do {
+            return try Self.decodeResult(data: data, decoder: decoder, method: method)
+        } catch let error as WebUntisError {
+            WebUntisDiagnostics.log("rpc ✕ \(method) → \(error.diagnosticName)")
+            throw error
+        }
     }
 
     // MARK: - Antworten
@@ -210,27 +288,50 @@ final class WebUntisClient: WebUntisAPI {
         let lower = message.lowercased()
 
         if method == "authenticate" {
+            let authenticationCodes: Set<Int> = [-8503, -8504, -8509, -8520]
+            if authenticationCodes.contains(code)
+                || lower.contains("login")
+                || lower.contains("password")
+                || lower.contains("passwort")
+                || lower.contains("credential")
+                || lower.contains("benutzer")
+                || lower.contains("user") {
+                return .invalidCredentials(message.isEmpty ? nil : message)
+            }
+            // Ein Serverfehler bei der Anmeldung ist kein falsches Passwort.
+            return .server(message.isEmpty ? "Fehlercode \(code)" : message)
+        }
+
+        // WebUntis verwendet denselben Code (-8509) sowohl für abgelaufene
+        // Sitzungen als auch – etwa bei Schülerkonten – für fehlende Rechte:
+        // {"code":-8509,"message":"no right for getSubstitutions()"}.
+        // Deshalb entscheidet zuerst der Meldungstext und erst danach der Code.
+        let permissionWords = [
+            "no right", "no permission", "not allowed", "forbidden",
+            "permission", "berechtig", "kein recht", "nicht erlaubt",
+            "not authorized"
+        ]
+        if permissionWords.contains(where: { lower.contains($0) }) {
+            return .permissionDenied(message.isEmpty ? nil : message)
+        }
+
+        if lower.contains("password") || lower.contains("passwort") || lower.contains("credentials") {
             return .invalidCredentials(message.isEmpty ? nil : message)
         }
 
-        switch code {
-        case -8509:
+        // -8520 mit „not authenticated“ ist die echte abgelaufene bzw.
+        // unbekannte Sitzung dieses Servers; -8509 nur dann, wenn die Meldung
+        // nicht bereits als fehlendes Recht erkannt wurde.
+        if code == -8509 || code == -8520
+            || lower.contains("session") || lower.contains("sitzung")
+            || lower.contains("not authenticated") || lower.contains("nicht angemeldet") {
             return .sessionExpired
-        case -8520, -8504:
-            return .permissionDenied(message.isEmpty ? nil : message)
-        default:
-            break
         }
 
-        if lower.contains("session") || lower.contains("sitzung") {
-            return .sessionExpired
-        }
-        if lower.contains("auth") || lower.contains("login") || lower.contains("password") || lower.contains("passwort") {
+        if code == -8504 {
             return .invalidCredentials(message.isEmpty ? nil : message)
         }
-        if lower.contains("right") || lower.contains("permission") || lower.contains("berechtig") {
-            return .permissionDenied(message.isEmpty ? nil : message)
-        }
+
         return .server(message.isEmpty ? "Fehlercode \(code)" : message)
     }
 

@@ -8,6 +8,7 @@ struct NotesView: View {
     @State private var selection: UUID?
     @State private var search = ""
     @State private var folderFilter: String?
+    @State private var subjectFilter: UUID?
     @State private var favoritesOnly = false
     @State private var showNewFolderSheet = false
     @State private var newFolderName = ""
@@ -40,6 +41,9 @@ struct NotesView: View {
         if favoritesOnly {
             items = items.filter(\.isPinned)
         }
+        if let subjectFilter {
+            items = items.filter { $0.subjectID == subjectFilter }
+        }
         let query = search.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if !query.isEmpty {
             items = items.filter { note in
@@ -56,8 +60,21 @@ struct NotesView: View {
     }
 
     private var subtitle: String {
-        let folderPart = folderFilter ?? (favoritesOnly ? "Favoriten" : "Alle Notizen")
+        let folderPart = subjectFilter.map { store.subjectName($0) }
+            ?? folderFilter
+            ?? (favoritesOnly ? "Favoriten" : "Alle Notizen")
         return "\(allNotes.count) Notizen · \(folderPart)"
+    }
+
+    /// Fächer, zu denen Notizen existieren – plus das aktuell gefilterte Fach.
+    private var subjectRows: [Subject] {
+        var items = store.sortedSubjects.filter { store.noteCount(for: $0.id) > 0 }
+        if let subjectFilter,
+           !items.contains(where: { $0.id == subjectFilter }),
+           let current = store.subject(subjectFilter) {
+            items.append(current)
+        }
+        return items
     }
 
     // MARK: Body
@@ -89,7 +106,11 @@ struct NotesView: View {
             }
         }
         .background(Color.swCanvas)
-        .onAppear(perform: applyInitialSelection)
+        .onAppear {
+            applyInitialSelection()
+            consumePendingNewNote()
+        }
+        .onChange(of: app.pendingNewNoteForSubject) { _, _ in consumePendingNewNote() }
         .onChange(of: app.selectedNoteID) { _, newValue in
             guard let newValue, store.data.notes.contains(where: { $0.id == newValue }) else { return }
             if selection != newValue { selection = newValue }
@@ -98,7 +119,9 @@ struct NotesView: View {
             if app.selectedNoteID != newValue { app.selectedNoteID = newValue }
         }
         .onChange(of: folderFilter) { _, _ in selectFirstVisibleIfNeeded() }
+        .onChange(of: subjectFilter) { _, _ in selectFirstVisibleIfNeeded() }
         .onChange(of: favoritesOnly) { _, _ in selectFirstVisibleIfNeeded() }
+        .onChange(of: app.notesSubjectFilter) { _, _ in applyIncomingFilter() }
         .onChange(of: search) { _, _ in selectFirstVisibleIfNeeded() }
         .sheet(isPresented: $showNewFolderSheet) { newFolderSheet }
         .sheet(isPresented: renameFolderPresented) { renameFolderSheet }
@@ -132,6 +155,29 @@ struct NotesView: View {
                     folderRow(title: "Favoriten", symbol: "pin.fill", count: pinnedCount, isSelected: favoritesOnly) {
                         favoritesOnly = true
                         folderFilter = nil
+                    }
+
+                    if !subjectRows.isEmpty {
+                        Text("FÄCHER")
+                            .font(.system(size: 9, weight: .semibold))
+                            .tracking(0.6)
+                            .foregroundStyle(.tertiary)
+                            .padding(.top, SWSpacing.md)
+                            .padding(.bottom, 3)
+                            .padding(.horizontal, SWSpacing.xs)
+
+                        ForEach(subjectRows) { subject in
+                            folderRow(
+                                title: subject.name,
+                                symbol: "book.closed",
+                                count: store.noteCount(for: subject.id),
+                                isSelected: subjectFilter == subject.id && folderFilter == nil && !favoritesOnly
+                            ) {
+                                subjectFilter = subject.id
+                                folderFilter = nil
+                                favoritesOnly = false
+                            }
+                        }
                     }
 
                     Text("ORDNER")
@@ -264,9 +310,37 @@ struct NotesView: View {
                 }
             } else {
                 ScrollView {
-                    LazyVStack(spacing: 2) {
-                        ForEach(filteredNotes) { note in
-                            noteRow(note)
+                    LazyVStack(alignment: .leading, spacing: 2) {
+                        if subjectFilter == nil {
+                            ForEach(filteredNotes) { note in
+                                noteRow(note)
+                            }
+                        } else {
+                            // Innerhalb eines Fachs nach Art gruppiert – Mitschriften,
+                            // Inhalte, Aufgaben, Prüfungsvorbereitung, Hinweise.
+                            ForEach(NoteCategory.allCases) { category in
+                                let items = filteredNotes.filter { $0.category == category }
+                                if !items.isEmpty {
+                                    HStack(spacing: 4) {
+                                        Image(systemName: category.symbol)
+                                            .font(.system(size: 8, weight: .semibold))
+                                        Text(category.title.uppercased())
+                                            .font(.system(size: 9, weight: .semibold))
+                                            .tracking(0.5)
+                                        Text("\(items.count)")
+                                            .font(SWFont.tiny)
+                                        Spacer()
+                                    }
+                                    .foregroundStyle(.tertiary)
+                                    .padding(.horizontal, SWSpacing.xs)
+                                    .padding(.top, 6)
+                                    .padding(.bottom, 2)
+
+                                    ForEach(items) { note in
+                                        noteRow(note)
+                                    }
+                                }
+                            }
                         }
                     }
                     .padding(.horizontal, SWSpacing.xs)
@@ -318,6 +392,16 @@ struct NotesView: View {
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                 HStack(spacing: 4) {
+                    if note.category != .note {
+                        Image(systemName: note.category.symbol)
+                            .font(.system(size: 8))
+                            .foregroundStyle(.tertiary)
+                        Text(note.category.title)
+                            .font(SWFont.tiny)
+                            .foregroundStyle(.tertiary)
+                            .lineLimit(1)
+                        Text("·").font(SWFont.tiny).foregroundStyle(.quaternary)
+                    }
                     Text(note.folder)
                         .font(SWFont.tiny)
                         .foregroundStyle(.tertiary)
@@ -387,13 +471,49 @@ struct NotesView: View {
     // MARK: Aktionen
 
     private func applyInitialSelection() {
-        if let selected = app.selectedNoteID, store.data.notes.contains(where: { $0.id == selected }) {
+        if let filter = app.notesSubjectFilter {
+            subjectFilter = filter
+            folderFilter = nil
+            favoritesOnly = false
+            search = ""
+        }
+        if let selected = app.selectedNoteID,
+           let note = store.data.notes.first(where: { $0.id == selected }) {
+            // Aus der Menüleiste angelegte Notizen sollen sofort sichtbar sein.
+            subjectFilter = note.subjectID
+            folderFilter = nil
+            favoritesOnly = false
+            search = ""
             selection = selected
             return
         }
         if selection == nil {
             selection = filteredNotes.first?.id
         }
+    }
+
+    /// Aus einer Unterrichts-Einblendung: neue Notiz direkt im Fach anlegen.
+    private func consumePendingNewNote() {
+        guard let subjectID = app.pendingNewNoteForSubject else { return }
+        app.pendingNewNoteForSubject = nil
+        subjectFilter = subjectID
+        folderFilter = nil
+        favoritesOnly = false
+        search = ""
+        let note = Note(title: "Neue Notiz", folder: "Allgemein", subjectID: subjectID)
+        store.upsert(note, in: \.notes)
+        store.log("Notiz aus Unterrichtspopup angelegt", symbol: "note.text")
+        selection = note.id
+        app.selectedNoteID = note.id
+    }
+
+    private func applyIncomingFilter() {
+        guard let filter = app.notesSubjectFilter else { return }
+        subjectFilter = filter
+        folderFilter = nil
+        favoritesOnly = false
+        search = ""
+        selectFirstVisibleIfNeeded()
     }
 
     private func selectFirstVisibleIfNeeded() {
@@ -414,6 +534,7 @@ struct NotesView: View {
         store.log("Notiz angelegt", symbol: "note.text")
         folderFilter = nil
         favoritesOnly = false
+        subjectFilter = nil
         search = ""
         selection = note.id
         app.selectedNoteID = note.id
@@ -707,10 +828,68 @@ struct NotesEditorContent: View {
             }
 
             NotesTextField(label: "Tags", text: tagsBinding, placeholder: "z. B. prüfung, subnetting", width: 44)
+
+            HStack(spacing: SWSpacing.sm) {
+                Image(systemName: note.category.symbol)
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .fixedSize()
+                    .help("Art der Notiz")
+                Picker("Kategorie", selection: $note.category) {
+                    ForEach(NoteCategory.allCases) { category in
+                        Text(category.title).tag(category)
+                    }
+                }
+                .labelsHidden()
+                .pickerStyle(.menu)
+                .frame(width: 170)
+
+                Divider().frame(height: 12)
+
+                Image(systemName: "calendar")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .fixedSize()
+                    .help("Bezugsdatum")
+                Toggle("Datum", isOn: dateEnabledBinding)
+                    .toggleStyle(.checkbox)
+                    .font(SWFont.tiny)
+                if note.date != nil {
+                    DatePicker("", selection: dateBinding, displayedComponents: .date)
+                        .labelsHidden()
+                        .datePickerStyle(.compact)
+                }
+
+                if !note.lessonContext.isEmpty {
+                    Label(note.lessonContext, systemImage: "clock")
+                        .font(SWFont.tiny)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .help("Unterrichtsstunde, aus der die Notiz entstanden ist")
+                }
+
+                Spacer(minLength: 0)
+            }
         }
         .padding(.horizontal, SWSpacing.md)
         .padding(.vertical, SWSpacing.xs)
         .background(Color.swSurfaceAlt)
+    }
+
+    private var dateEnabledBinding: Binding<Bool> {
+        Binding(
+            get: { note.date != nil },
+            set: { enabled in
+                note.date = enabled ? DateKit.startOfDay(note.createdAt) : nil
+            }
+        )
+    }
+
+    private var dateBinding: Binding<Date> {
+        Binding(
+            get: { note.date ?? DateKit.startOfDay(note.createdAt) },
+            set: { note.date = DateKit.startOfDay($0) }
+        )
     }
 
     private var tagsBinding: Binding<String> {

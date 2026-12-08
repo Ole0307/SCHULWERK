@@ -110,7 +110,7 @@ struct ScheduleView: View {
     private var header: some View {
         SWPageHeader(
             title: "Stundenplan",
-            subtitle: store.activeTerm?.name ?? "Kein Halbjahr ausgewählt",
+            subtitle: store.activeTerm?.name ?? "Kein Berufsschulhalbjahr ausgewählt",
             symbol: "tablecells",
             tint: .indigo
         ) {
@@ -139,7 +139,7 @@ struct ScheduleView: View {
 
     private var termPicker: some View {
         Picker(
-            "Halbjahr",
+            "Berufsschulhalbjahr",
             selection: Binding(
                 get: { store.data.settings.activeTermID },
                 set: { newValue in
@@ -522,7 +522,7 @@ struct ScheduleView: View {
                     SWEmptyState(
                         symbol: "cup.and.saucer",
                         title: "Kein Unterricht",
-                        message: DateKit.isSchoolDay(anchor, weekdays: store.schoolWeekdays, holidays: store.data.holidays)
+                        message: store.isSchoolDay(anchor)
                             ? "Für diesen Tag sind keine Stunden eingetragen."
                             : "Dieser Tag ist kein Berufsschultag.",
                         actionTitle: "Stunde eintragen",
@@ -916,9 +916,9 @@ struct ScheduleLessonEditorView: View {
                     }
 
                     if store.data.terms.count > 1 {
-                        formRow("Halbjahr") {
-                            Picker("Halbjahr", selection: $termID) {
-                                Text("Alle Halbjahre").tag(UUID?.none)
+                        formRow("Berufsschulhalbjahr") {
+                            Picker("Berufsschulhalbjahr", selection: $termID) {
+                                Text("Alle Berufsschulhalbjahre").tag(UUID?.none)
                                 ForEach(store.sortedTerms) { term in
                                     Text(term.name).tag(Optional(term.id))
                                 }

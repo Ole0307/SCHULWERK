@@ -2,18 +2,21 @@
 
 Native macOS-App für Berufsschüler:innen – gebaut für den Alltag einer Ausbildung als Fachinformatiker:in für Systemintegration. Stundenplan, Noten, Prüfungen, Aufgaben, Anwesenheit, Lernplanung, Karteikarten, Notizen, Dokumente, IT-Werkzeuge und Ausbildungsfortschritt in einer ruhigen, schnellen Oberfläche. Optional mit echter WebUntis-Anbindung für Stundenplan und Vertretungen. Alle Daten bleiben lokal, ohne Konto, ohne Cloud.
 
-![Plattform](https://img.shields.io/badge/macOS-15%2B-black) ![Swift](https://img.shields.io/badge/Swift-5-orange) ![Tests](https://img.shields.io/badge/Tests-67%20gr%C3%BCn-brightgreen)
+![Plattform](https://img.shields.io/badge/macOS-15%2B-black) ![Swift](https://img.shields.io/badge/Swift-5-orange) ![Tests](https://img.shields.io/badge/Tests-164%20gr%C3%BCn-brightgreen)
 
 ---
 
 ## Auf einen Blick
 
 - **25 Bereiche** in sechs Gruppen – jeder Bereich ist funktionsfähig, kein Platzhalter.
-- **WebUntis-Integration**: echte Verbindung über die JSON-RPC-Schnittstelle, Stundenplan- und Vertretungssynchronisation, Dashboard-Widget, Auto-Sync und Passwort im macOS-Schlüsselbund.
+- **WebUntis-Integration**: echte Verbindung über die JSON-RPC-Schnittstelle, Stundenplan-, Vertretungs-, Prüfungs- und optionale Abwesenheitssynchronisation, Dashboard-Widget, Auto-Sync und Passwort im macOS-Schlüsselbund.
 - **Lokale Persistenz** als atomar geschriebene JSON-Datei mit Autosave, Versionierung, Backups, Import und Export.
 - **Eigene Rechenkerne** für Noten, Subnetting, Karteikarten (SM-2), Datumslogik, CSV und IT-Tools – unit-getestet.
 - **Eigenes Designsystem** mit Liquid Glass (macOS 26) und Material-Fallback, Light/Dark, zehn Akzentfarben.
-- **Systemintegration**: globale Suche, Schnelleingabe mit natürlicher Sprache, Menüleisten-Widget, Dock-Badge, lokale Benachrichtigungen, Tastaturkürzel, Onboarding.
+- **Systemintegration**: globale Suche, Schnelleingabe mit natürlicher Sprache, Menüleisten-Assistent mit Schnellnotiz, Dock-Badge, lokale Benachrichtigungen, Tastaturkürzel, Onboarding.
+- **Unterrichtsassistent**: animierte, kontextbezogene Einblendungen bei Unterrichtsbeginn, Pause, Ende, Ausfall, Raum- und Lehrkraftwechsel – mit stabilen Ereignis-IDs, Dedupe, Ruhezeiten und nativen Mitteilungen im Hintergrund.
+- **Intelligente Eingabe**: deutsche Sätze werden lokal zu Prüfung, Hausaufgabe, Aufgabe, Erinnerung, Lernaufgabe oder Notiz – inklusive Datumsinterpretation, Fachzuordnung, Vorschau vor dem Speichern und Duplikatschutz. Dazu ein kompakter, priorisierter Überblick offener Dinge auf dem Dashboard.
+- **Betriebsmodi**: normal mit Dock und Menüleiste oder als reine Menüleisten-App im Hintergrund. Umschalten ohne Neustart, Hauptfenster schließen ohne Beenden, explizites Beenden über das Menüleistensymbol und optionaler Login-Start über `SMAppService`.
 - **Demo-Modus** für Präsentation und QA, ohne echte Daten anzufassen.
 
 ---
@@ -73,7 +76,7 @@ xcodebuild test -project SCHULWERK.xcodeproj -scheme SCHULWERK \
   -destination 'platform=macOS' -configuration Debug
 ```
 
-67 Unit-Tests in `SchulwerkTests/CoreTests.swift` und `SchulwerkTests/WebUntisTests.swift`, unter anderem:
+164 Unit-Tests in `SchulwerkTests/CoreTests.swift`, `SchulwerkTests/WebUntisTests.swift`, `SchulwerkTests/LessonEventTests.swift`, `SchulwerkTests/SmartEntryTests.swift` und `SchulwerkTests/AppBehaviorTests.swift`, unter anderem:
 
 - **Noten**: einfacher/gewichteter Schnitt, Ausschluss, Prozent- und Punktegrenzen, Zielnote, Trend, „Was brauche ich noch?“-Rechnung.
 - **Subnetting**: /26, /24, /31, /32, Maskenparsing, ungültige Adressen, Binärdarstellung, Aufteilen, Präfix für Hostanzahl, IPv6-Kürzen/Expandieren.
@@ -82,9 +85,13 @@ xcodebuild test -project SCHULWERK.xcodeproj -scheme SCHULWERK \
 - **Persistenz**: vollständiger Roundtrip, Backup/Restore, Import/Export, Ablehnung ungültiger JSON, Schema-Schutz.
 - **CSV**: Export/Import von Noten, Fehlerfälle, Quoting-Parser.
 - **IT-Tools**: Basiskonverter, RAID, MAC-Format, JSON-Validierung, Regex, Passwortlängen.
-- **WebUntis**: Server-Normalisierung, JSON-RPC-Transport und Cookie-Sitzung, Re-Authentifizierung, Fehlerabbildung, Stundenplan-/Vertretungs-Mapping, Duplikaterkennung, Schutz manueller Daten, Offline-Verhalten, Persistenz, Keychain und Backup-Ausschluss.
+- **WebUntis**: Server-Normalisierung, JSON-RPC-Transport und Cookie-Sitzung, Re-Authentifizierung, Fehlerabbildung, Stundenplan-/Vertretungs-/Prüfungs-/Abwesenheits-Mapping, Duplikaterkennung, Schutz manueller Daten, Offline-Verhalten, Persistenz, Keychain und Backup-Ausschluss.
+- **Menüleiste**: laufende Stunde, Pause, Unterrichtsbeginn, Feierabend, nächster Schultag, Ausfälle und Schnellnotiz – mit festen Zeitpunkten getestet.
+- **Unterrichtsassistent**: Ereignisplanung aus dem Tagesplan inkl. Blockzusammenfassung, Pausen, Ausfälle, Raum-/Lehrkraftwechsel, stabile IDs, genau einmalige Auslösung, App-Start und Aufwachen mitten im Unterricht, Ruhezeiten und nachgemeldete Stundenplanänderungen.
+- **Intelligente Eingabe**: Prüfungen, Klausuren, Hausaufgaben, Aufgaben, Erinnerungen, Lernaufgaben, Mitschriften und Unterrichtsinhalte aus realen deutschen Sätzen; relative und absolute Datumsangaben, Jahr-Ergänzung, Fachnamen und Kürzel, Kontextübernahme nur im Unterricht, Mehrdeutigkeits-Alternativen, Duplikatschutz und Dashboard-Priorisierung. Die Menüleiste nutzt denselben Parser wie die globale Schnellaufnahme.
+- **App-Verhalten**: rückwärtskompatible Einstellungen für Hintergrundmodus, Hintergrundsynchronisation, Sync-Anzeige und Fensterschließen; Login-Start mit Statusanzeige und Registrierung/Abmeldung über `SMAppService`.
 
-Die Tests laufen gegen die Rechenkerne und den Store mit temporären Verzeichnissen – nie gegen die echten Nutzerdaten. Die WebUntis-Tests verwenden ausschließlich Mock-Antworten und benötigen keine Zugangsdaten.
+Die Tests laufen gegen die Rechenkerne und den Store mit temporären Verzeichnissen – nie gegen die echten Nutzerdaten. Die WebUntis-Tests verwenden Mock-Antworten und benötigen keine Zugangsdaten; zusätzlich wurde der Client einmalig mit den echten Schulzugangsdaten geprüft (Ergebnisse je Methode in [`docs/WEBUNTIS.md`](docs/WEBUNTIS.md), Abschnitt 9.1).
 
 ---
 
@@ -98,7 +105,7 @@ Die Tests laufen gegen die Rechenkerne und den Store mit temporären Verzeichnis
 | **Kalender** | Monats-, Wochen- und Tagesansicht; Unterricht, Prüfungen, Aufgaben, Termine und Ferien zusammengeführt; WebUntis-Stunden als externe Einträge; Tagesübersicht; Termine anlegen und bearbeiten. |
 | **Stundenplan** | Wochenraster mit Zeitachse, Drag & Drop zwischen Tagen, Block-/Vertretungs-/Entfallstunden, Duplizieren, Löschen, Raum- und Lehrkraftanzeige, „Jetzt“-Linie, Tages-/Wochen-/Monatsmodus; synchronisierte WebUntis-Stunden sind gekennzeichnet. |
 | **Vertretungen** | Vertretungsplan aus WebUntis: Ausfälle, Vertretungen, Raum- und Lehrkraftwechsel, Verschiebungen, zusätzliche Stunden; Filter nach Zeitraum und Art, „Neu“-Markierung, Erkennungszeitpunkt, Offline-Ansicht. |
-| **Schulwochen** | Kalenderwochen mit allen Berufsschultagen, Stunden, Entfall, Ferien, Halbjahresfortschritt und Rückschau. |
+| **Schulwochen** | Kalenderwochen mit den tatsächlichen Berufsschultagen aus WebUntis, Stunden, Entfall, Ferien, automatisch erkannten Schulblöcken, Lehrjahresfortschritt und Rückschau. |
 | **Ferien & Feiertage** | Ferien, Feiertage und schulfreie Tage pflegen, Zeiträume und Countdown, Auswirkung auf den nächsten Schultag. |
 
 ### Organisation
@@ -108,7 +115,7 @@ Die Tests laufen gegen die Rechenkerne und den Store mit temporären Verzeichnis
 | **Aufgaben** | Status (offen/läuft/erledigt), Priorität, Fälligkeit, Fach, Wiederholung, Filter, Sortierung, Überfällig-Ansicht, Schnellanlage. |
 | **Hausaufgaben** | Hausaufgaben getrennt von allgemeinen Aufgaben, mit Fach, Fälligkeit und Erledigt-Status; erscheinen im Dashboard und Kalender. |
 | **Prüfungen** | Klassenarbeiten, Prüfungen, Präsentationen und Projekte; Datum, Raum, Gewichtung, Ergebnis, Countdown, Vorbereitungsstatus. |
-| **Noten** | Noten erfassen (schriftlich/mündlich/Test/Projekt/…), Gewichtung, Ausschluss, Halbjahres- und Gesamtschnitt, Zielnoten-Rechner, Trend, Verteilung, CSV-Export/-Import. |
+| **Noten** | Noten erfassen (schriftlich/mündlich/Test/Projekt/…), Gewichtung, Ausschluss, Lehrjahres- und Gesamtschnitt, Zielnoten-Rechner, Trend, Verteilung, CSV-Export/-Import. |
 | **Anwesenheit** | Anwesenheitsstatus je Unterrichtstag (anwesend, entschuldigt, unentschuldigt, verspätet, befreit, entfallen), Fehlzeitenquote, Verlauf. |
 | **Klassenheft** | Unterrichtsinhalte, Hausaufgaben und Bemerkungen pro Stunde dokumentieren und durchsuchen. |
 
@@ -138,14 +145,14 @@ Die Tests laufen gegen die Rechenkerne und den Store mit temporären Verzeichnis
 |---|---|
 | **Ausbildung** | Ausbildungsbetrieb, Beginn/Ende, verbleibende Tage, Berufsschulhalbjahre, Meilensteine, Berichte und Tätigkeitsnotizen. |
 | **Statistiken** | Notenverlauf, Notenverteilung, Anwesenheit, Lernzeit pro Woche, Aufgabenfluss, Prüfungsergebnisse – als Swift-Charts. |
-| **Einstellungen** | Darstellung (Light/Dark/System, Akzentfarbe, Liquid Glass, Sidebar-Badges, Dock-Badge), Dashboard-Widgets, Benachrichtigungen, Formate (Datum, Uhrzeit, Noten), Schuldaten, Integrationen (WebUntis), Backups, Datenverwaltung, Über die App. |
+| **Einstellungen** | Darstellung (Light/Dark/System, Akzentfarbe, Liquid Glass, Sidebar-Badges, Dock-Badge), Dashboard-Widgets, Benachrichtigungen, Formate (Datum, Uhrzeit, Noten), Schuldaten, Integrationen (WebUntis mit Bereichen für Stundenplan, Vertretungen, Prüfungen und Abwesenheiten), Backups, Datenverwaltung, Über die App. |
 
 ### Übergreifend
 
-- **WebUntis-Integration**: Verbindung mit Schule, Server, Benutzername und Passwort (Keychain), Schulsuche, Verbindungstest, Stundenplan- und Vertretungssynchronisation, automatischer Abgleich beim Start und im laufenden Betrieb, Offline-Cache, Trennen jederzeit.
+- **WebUntis-Integration**: Verbindung mit Schule, Server, Benutzername und Passwort (Keychain), Schulsuche, Verbindungstest, Stundenplan-, Vertretungs-, Prüfungs- und optionale Abwesenheitssynchronisation, automatischer Abgleich beim Start und im laufenden Betrieb, Offline-Cache, Trennen jederzeit.
 - **Globale Suche** (⌘K): Fächer, Notizen, Aufgaben, Prüfungen, Dokumente, Karteikarten, Lehrkräfte, Termine – mit Sprung in den passenden Bereich.
 - **Schnelleingabe** (⌥⌘N): natürliche Sprache, z. B. „HÜ Netzwerktechnik morgen 14:00 wichtig“, erkennt Typ (Aufgabe/Hausaufgabe/Notiz/Termin), Datum, Uhrzeit, Fach und Priorität.
-- **Menüleisten-Widget**: nächster Schultag, offene Aufgaben, Schnellzugriff auf Dashboard und Schnelleingabe.
+- **Menüleisten-Assistent**: laufende Stunde mit Restzeit, Pause bis zur nächsten Stunde, Feierabend, nächster Schultag, hervorgehobene Vertretungen, offene Aufgaben/Prüfungen sowie kontextbezogene Schnellnotizen. Bei laufendem Unterricht werden Fach, Lehrkraft, Raum, Stunde und Datum automatisch übernommen; die Notiz landet mit Kategorie (Mitschrift, Unterrichtsinhalt, Aufgabe, Prüfungsvorbereitung, Hinweis) und optionalem Stundenbezug im bestehenden Notizsystem. Dazu Schnellaufgabe, allgemeine Notiz und Fachaktionen (Fachnotizen öffnen, Prüfungsstoff vormerken). Aktualisiert sich alle 30 Sekunden.
 - **Dock-Badge**: Anzahl offener/überfälliger Aufgaben, abschaltbar.
 - **Lokale Benachrichtigungen**: Abend-Erinnerung an den nächsten Schultag, fällige und überfällige Aufgaben – nur nach ausdrücklicher Freigabe.
 - **Onboarding**: geführte Ersteinrichtung inklusive Fächerkatalog für Fachinformatiker:innen.
@@ -208,7 +215,7 @@ SCHULWERK/
 │   ├── System/               Statistiken, Einstellungen
 │   └── OnboardingView.swift
 ├── Assets.xcassets/          AppIcon (10 Größen) und AccentColor
-└── SchulwerkTests/           67 Unit-Tests
+└── SchulwerkTests/           164 Unit-Tests
 ```
 
 Details zu Schichten, Datenfluss und Designsystem: [`docs/ARCHITEKTUR.md`](docs/ARCHITEKTUR.md).
@@ -255,8 +262,9 @@ Das Skript baut `Release`, kopiert die App nach `dist/SCHULWERK.app` und signier
 - **PDF-Werkzeuge sind Lese- und Markierwerkzeuge** (Ansicht, Suche, Zoom, Lesezeichen, Markierungen). Zusammenführen, Teilen, Komprimieren oder Wasserzeichen sind nicht enthalten.
 - **Benachrichtigungen sind lokal und optional.** Ohne erteilte Systemfreigabe erscheinen keine Hinweise.
 - **Nur Deutsch.** Keine Lokalisierung, keine Sprachumschaltung.
-- **Keine UI-/End-to-End-Tests.** Die 67 Tests decken Rechenkerne, Persistenz, Import/Export und die WebUntis-Integration mit Mocks ab; Interaktionen wurden manuell über Screenshots geprüft.
-- **WebUntis ist eine Lese-Integration.** SCHULWERK schreibt nichts nach WebUntis. Der offizielle Vertretungsplan ist nicht für jedes Schulkonto freigegeben; dann werden Ausfälle und Vertretungstexte aus dem Stundenplan übernommen. Die nicht dokumentierte Mobile-API und die registrierungspflichtige Plattform-API werden bewusst nicht verwendet. Automatische Synchronisation läuft nur, solange die App geöffnet ist. Details: [`docs/WEBUNTIS.md`](docs/WEBUNTIS.md).
+- **Keine UI-/End-to-End-Tests im Testtarget.** Die 164 Tests decken Rechenkerne, Persistenz, Import/Export, die Lehrjahr-/Blocklogik, kontextbezogene Schnellnotizen, den Unterrichtsassistenten, die intelligente Eingabe samt Dashboard-Priorisierung, das App-Verhalten und die WebUntis-Integration mit Mocks sowie echten Serverantworten ab. Zusätzlich wurden das echte Menüleisten-Popup, die Einstellungen, Dashboard/Aufgaben/Prüfungen/Notizen und beide Betriebsmodi über Screenshots und App-Testhooks auf macOS geprüft. Wegen fehlender Bedienungshilfen-Freigabe wurden Klicks im Popup nicht per Maus, sondern über denselben UI-Pfad programmatisch ausgelöst.
+- **Grenzen der Hintergrundprüfung.** Login-Start wurde über `SMAppService` registriert und wieder abgemeldet, aber nicht über einen echten Logout getestet. Ruhezustand wurde über `NSWorkspace.didWakeNotification` simuliert, nicht durch tatsächliches Schlafen des Macs. Die WebUntis-Synchronisation wurde mit Demo-Daten und laufendem Hintergrund-Loop geprüft; ein echter Serverabgleich benötigt konfigurierte Zugangsdaten.
+- **WebUntis ist eine Lese-Integration.** SCHULWERK schreibt nichts nach WebUntis. Vertretungsplan, Prüfungen und Abwesenheiten sind berechtigungsabhängig; nicht freigegebene Bereiche werden übersprungen und transparent ausgewiesen. Die nicht dokumentierte Mobile-API und die registrierungspflichtige Plattform-API werden bewusst nicht verwendet. Automatische Synchronisation läuft nur, solange die App geöffnet ist. Details: [`docs/WEBUNTIS.md`](docs/WEBUNTIS.md).
 - **Markdown-Notizen sind Quelltext mit Vorschau**, kein Rich-Text-Editor.
 - **Menüleisten-Widget ist ein `MenuBarExtra`**, kein WidgetKit-Widget für den Schreibtisch.
 - **Demo-Daten** werden nur beim ersten Start in ein leeres Verzeichnis geschrieben; `--demo` überschreibt keine vorhandenen Daten.

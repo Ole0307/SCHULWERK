@@ -186,9 +186,9 @@ struct OnboardingView: View {
                 }
             }
 
-            SWCard("Berufsschultage") {
+            SWCard("Berufsschultage (optional)") {
                 VStack(alignment: .leading, spacing: SWSpacing.sm) {
-                    Text("An welchen Wochentagen hast du Berufsschule?")
+                    Text("Feste Wochentage sind optional. Sobald WebUntis verbunden ist, übernimmt SCHULWERK Berufsschultage und Blöcke automatisch aus dem Stundenplan.")
                         .font(SWFont.secondary)
                         .foregroundStyle(.secondary)
                     HStack(spacing: SWSpacing.xs) {
@@ -210,7 +210,7 @@ struct OnboardingView: View {
                             .buttonStyle(.plain)
                         }
                     }
-                    Text("Ferien und Feiertage kannst du später unter „Ferien & Feiertage“ eintragen.")
+                    Text("Bei Blockunterricht kannst du alle Tage abwählen – WebUntis liefert dann die echten Schultage. Ferien und Feiertage pflegst du später unter „Ferien & Feiertage“.")
                         .font(SWFont.tiny)
                         .foregroundStyle(.tertiary)
                 }
@@ -265,7 +265,7 @@ struct OnboardingView: View {
                         .font(SWFont.body)
                     Text(includeSample
                          ? "Beispieldaten zeigen die App mit Stundenplan, Noten, Aufgaben und Karteikarten. Du kannst sie jederzeit zurücksetzen."
-                         : "SCHULWERK startet leer. Fächer und Halbjahre werden aus deinen Angaben angelegt.")
+                         : "SCHULWERK startet leer. Fächer und Berufsschulhalbjahre werden aus deinen Angaben angelegt; die Lehrjahre ergeben sich aus dem Ausbildungsbeginn.")
                         .font(SWFont.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -319,7 +319,7 @@ struct OnboardingView: View {
     private var stepSubtitle: String {
         switch step {
         case 0: return "Ein paar Angaben für den Start."
-        case 1: return "Zeitraum und Berufsschultage festlegen."
+        case 1: return "Ausbildungszeitraum festlegen – die Lehrjahre werden daraus berechnet."
         default: return "Fächer wählen und loslegen."
         }
     }
@@ -360,13 +360,13 @@ struct OnboardingView: View {
             newData.student = student
             newData.training = training
             newData.settings = settings
-            newData.terms = DefaultCatalog.terms(around: Date())
+            newData.terms = DefaultCatalog.terms(around: startDate)
             newData.settings.activeTermID = DefaultCatalog.currentTerm(from: newData.terms)?.id
             newData.subjects = DefaultCatalog.makeSubjects(seeds: seeds)
             newData.knowledgeCategories = DefaultCatalog.makeKnowledgeCategories()
             newData.activeClass = SchoolClass(
                 name: student.className.isEmpty ? "Meine Klasse" : student.className,
-                schoolYear: DefaultCatalog.terms(around: Date()).first?.name.components(separatedBy: " ").dropFirst(2).joined(separator: " ") ?? "",
+                schoolYear: DefaultCatalog.terms(around: startDate).first?.name.components(separatedBy: " ").dropFirst(2).joined(separator: " ") ?? "",
                 program: student.program
             )
             newData.milestones = [

@@ -21,8 +21,8 @@ struct WeekOverviewView: View {
     }
 
     private var termSubtitle: String {
-        guard let term = store.activeTerm else { return "Kein Halbjahr festgelegt" }
-        return "\(term.name) · \(DateKit.format(term.start)) – \(DateKit.format(term.end))"
+        guard let year = store.activeTrainingYear else { return "Ausbildung" }
+        return "\(year.name) · \(DateKit.format(year.start)) – \(DateKit.format(year.end))"
     }
 
     var body: some View {
@@ -58,7 +58,10 @@ struct WeekOverviewView: View {
                 .frame(maxWidth: .infinity, alignment: .top)
             }
 
-            termCard
+            if store.usesSyncedTimetable {
+                blockCard
+            }
+            yearCard
         }
     }
 
@@ -133,15 +136,15 @@ struct WeekOverviewView: View {
                 tint: .indigo
             )
             SWStatTile(
-                label: "Bis Halbjahresende",
-                value: "\(store.schoolDaysRemainingInTerm)",
-                note: store.schoolDaysRemainingInTerm == 1 ? "Berufsschultag" : "Berufsschultage",
+                label: "Bis Lehrjahresende",
+                value: "\(store.schoolDaysRemainingInTrainingYear)",
+                note: store.schoolDaysRemainingInTrainingYear == 1 ? "Berufsschultag" : "Berufsschultage",
                 symbol: "hourglass",
                 tint: .orange
             )
             SWStatTile(
                 label: "Schultage im Monat",
-                value: "\(DateKit.schoolDays(inMonthOf: monthAnchor, weekdays: store.schoolWeekdays, holidays: store.data.holidays).count)",
+                value: "\(store.schoolDays(inMonthOf: monthAnchor).count)",
                 note: DateKit.monthName(monthAnchor),
                 symbol: "calendar",
                 tint: .purple
@@ -448,42 +451,67 @@ struct WeekOverviewView: View {
         }
     }
 
-    // MARK: - Halbjahr
+    // MARK: - Lehrjahr & Blöcke
+
+    private var blockCard: some View {
+        SWCard("Berufsschulblöcke", symbol: "square.stack.3d.up", tint: .teal) {
+            let blocks = store.upcomingSchoolBlocks
+            if blocks.isEmpty {
+                Text(store.usesSyncedTimetable
+                     ? "Im synchronisierten Stundenplan sind keine weiteren Blöcke hinterlegt."
+                     : "Blöcke werden erkannt, sobald WebUntis verbunden ist.")
+                    .font(SWFont.secondary)
+                    .foregroundStyle(.secondary)
+            } else {
+                VStack(spacing: SWSpacing.xs) {
+                    ForEach(blocks.prefix(4)) { block in
+                        let isCurrent = block.contains(Date())
+                        HStack(spacing: SWSpacing.sm) {
+                            Image(systemName: isCurrent ? "dot.radiowaves.left.and.right" : "calendar")
+                                .font(.system(size: 10))
+                                .foregroundStyle(isCurrent ? Color.teal : Color.secondary)
+                            Text("\(DateKit.format(block.start)) – \(DateKit.format(block.end))")
+                                .font(SWFont.caption)
+                            SWBadge(text: "\(block.dayCount) Tage", tint: .teal, filled: isCurrent)
+                            Spacer()
+                            Text("\(block.lessonCount) Std.")
+                                .font(SWFont.tiny)
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     @ViewBuilder
-    private var termCard: some View {
-        if let term = store.activeTerm {
-            let totalDays = max(1, DateKit.daysBetween(term.start, term.end))
-            let elapsed = max(0, min(totalDays, DateKit.daysBetween(term.start, Date())))
-            let schoolDaysInTerm = DateKit.countSchoolDays(
-                from: term.start,
-                to: term.end,
-                weekdays: store.schoolWeekdays,
-                holidays: store.data.holidays
-            )
-            SWCard("Halbjahr") {
+    private var yearCard: some View {
+        if let year = store.activeTrainingYear {
+            let yearProgress = year.progress()
+            let schoolDaysInYear = store.schoolDayCount(from: year.start, to: year.end)
+            SWCard("Lehrjahr") {
                 HStack(alignment: .top, spacing: SWSpacing.xl) {
                     VStack(alignment: .leading, spacing: SWSpacing.xs) {
-                        Text(term.name)
+                        Text(year.name)
                             .font(SWFont.bodyStrong)
-                        Text("\(DateKit.format(term.start)) – \(DateKit.format(term.end))")
+                        Text("\(DateKit.format(year.start)) – \(DateKit.format(year.end))")
                             .font(SWFont.caption)
                             .foregroundStyle(.secondary)
-                        SWProgressBar(value: Double(elapsed) / Double(totalDays), tint: .teal, height: 7)
+                        SWProgressBar(value: yearProgress, tint: .teal, height: 7)
                             .frame(maxWidth: 360)
                         HStack(spacing: SWSpacing.md) {
-                            Text("\(schoolDaysInTerm) Berufsschultage im Halbjahr")
-                            Text("\(store.schoolDaysRemainingInTerm) verbleibend")
+                            Text("\(schoolDaysInYear) Berufsschultage im Lehrjahr")
+                            Text("\(store.schoolDaysRemainingInTrainingYear) verbleibend")
                         }
                         .font(SWFont.tiny)
                         .foregroundStyle(.tertiary)
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text("\(Int(Double(elapsed) / Double(totalDays) * 100)) %")
+                        Text("\(Int((yearProgress * 100).rounded())) %")
                             .font(.system(size: 24, weight: .semibold, design: .rounded))
                             .foregroundStyle(.teal)
-                        Text("des Halbjahres")
+                        Text("des Lehrjahres")
                             .font(SWFont.tiny)
                             .foregroundStyle(.secondary)
                     }

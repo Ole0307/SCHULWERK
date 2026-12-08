@@ -136,6 +136,30 @@ struct ToastMessage: Identifiable, Equatable {
     var tint: String = "green"
 }
 
+/// Kontext, mit dem die Schnellaufnahme geöffnet wird – etwa aus dem
+/// Unterrichts-HUD oder aus der Menüleiste.
+struct QuickEntrySeed {
+    var text = ""
+    var subjectID: UUID?
+    var lessonID: UUID?
+    var subjectName = ""
+    var room = ""
+    var timeRange = ""
+    var date = Date()
+
+    var context: SmartEntryContext? {
+        guard let subjectID else { return nil }
+        return SmartEntryContext(
+            lessonID: lessonID,
+            subjectID: subjectID,
+            subjectName: subjectName,
+            room: room,
+            timeRange: timeRange,
+            date: date
+        )
+    }
+}
+
 @Observable
 final class AppState {
     var section: AppSection = AppState.initialSection
@@ -146,10 +170,18 @@ final class AppState {
     var selectedHomeworkID: UUID?
     var selectedDocumentID: UUID?
     var selectedNoteID: UUID?
+    /// Fachfilter der Notizenansicht, z. B. aus dem Menüleisten-Popup.
+    var notesSubjectFilter: UUID?
     var selectedDeckID: UUID?
     var selectedKnowledgeID: UUID?
     var selectedCalendarDate = Date()
     var pendingNewAssignment = 0
+    /// Legt beim nächsten Öffnen der Notizen eine neue Notiz für dieses Fach an.
+    var pendingNewNoteForSubject: UUID?
+    /// Vorbelegung für die intelligente Schnellaufnahme (HUD, Menüleiste).
+    var quickEntrySeed: QuickEntrySeed?
+    /// Testhook: Text für das echte Menüleisten-Popup vorbelegen.
+    var menuBarInputSeed: String?
     /// Deep-Link in die Einstellungen, z. B. von einem Dashboard-Widget.
     var settingsTarget: SettingsSection?
 
