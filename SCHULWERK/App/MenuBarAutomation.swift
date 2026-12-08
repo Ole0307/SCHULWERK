@@ -122,6 +122,7 @@ extension Notification.Name {
     static let swTestOpenMain = Notification.Name("SWTestOpenMain")
 }
 
+#if DEBUG
 /// Reproduzierbare visuelle und funktionale Prüfung des echten
 /// Menüleisten-Popups sowie des App-Verhaltens. Wird nur über
 /// Startargumente aktiviert und läuft unabhängig vom Hauptfenster.
@@ -330,3 +331,4 @@ enum AppTestHooks {
         try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
     }
 }
+#endif

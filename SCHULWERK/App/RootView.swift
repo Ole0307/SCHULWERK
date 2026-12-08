@@ -67,6 +67,7 @@ struct RootView: View {
             DockBadge.update(store: store)
             NotificationCenterService.shared.refreshAuthorizationStatus()
             NotificationCenterService.shared.reschedule(store: store)
+#if DEBUG
             // Reproduzierbarer Test der Unterrichts-Einblendung:
             // open dist/SCHULWERK.app --args --test-lesson-popup
             if ProcessInfo.processInfo.arguments.contains("--test-lesson-popup") {
@@ -87,6 +88,7 @@ struct RootView: View {
                     openWindow(id: "quickEntry")
                 }
             }
+#endif
         }
         .onDisappear { store.flush() }
         .onChange(of: store.data.assignments) { _, _ in DockBadge.update(store: store) }

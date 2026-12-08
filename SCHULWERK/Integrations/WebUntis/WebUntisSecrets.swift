@@ -3,7 +3,7 @@ import Security
 
 /// Abstraktion für geheime Werte. Die App verwendet den macOS-Schlüsselbund,
 /// Tests eine flüchtige In-Memory-Variante.
-protocol SecretStoring {
+protocol SecretStoring: Sendable {
     func secret(for key: String) -> String?
     func set(_ secret: String, for key: String) throws
     func removeSecret(for key: String)
@@ -20,7 +20,7 @@ struct KeychainError: LocalizedError {
 
 /// Speichert das WebUntis-Passwort ausschließlich im macOS-Schlüsselbund.
 /// Es gelangt nie in die JSON-Datei, in Sicherungen oder in Logs.
-struct KeychainSecretStore: SecretStoring {
+struct KeychainSecretStore: SecretStoring, Sendable {
     var service = "de.schulwerk.webuntis"
 
     private func baseQuery(for key: String) -> [String: Any] {
@@ -63,16 +63,29 @@ struct KeychainSecretStore: SecretStoring {
 }
 
 /// Nur für Tests und Vorschauen.
-final class MemorySecretStore: SecretStoring {
+final class MemorySecretStore: SecretStoring, @unchecked Sendable {
     private var storage: [String: String]
+    private let lock = NSLock()
 
     init(_ initial: [String: String] = [:]) {
         storage = initial
     }
 
-    func secret(for key: String) -> String? { storage[key] }
+    func secret(for key: String) -> String? {
+        lock.lock()
+        defer { lock.unlock() }
+        return storage[key]
+    }
 
-    func set(_ secret: String, for key: String) throws { storage[key] = secret }
+    func set(_ secret: String, for key: String) throws {
+        lock.lock()
+        defer { lock.unlock() }
+        storage[key] = secret
+    }
 
-    func removeSecret(for key: String) { storage.removeValue(forKey: key) }
+    func removeSecret(for key: String) {
+        lock.lock()
+        defer { lock.unlock() }
+        storage.removeValue(forKey: key)
+    }
 }

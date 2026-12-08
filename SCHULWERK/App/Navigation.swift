@@ -190,10 +190,12 @@ final class AppState {
 
     /// Erlaubt automatisierte Screenshots einer bestimmten Ansicht.
     static var initialSection: AppSection {
+#if DEBUG
         if let raw = ProcessInfo.processInfo.environment["SCHULWERK_SECTION"],
            let section = AppSection(rawValue: raw) {
             return section
         }
+#endif
         return .dashboard
     }
 

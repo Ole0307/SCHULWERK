@@ -82,7 +82,7 @@ struct OnboardingView: View {
                     heroFeature("shield.lefthalf.filled", "Alles lokal auf deinem Mac")
                 }
                 Spacer()
-                Text("Version 1.0")
+                Text("Version 1.1.0")
                     .font(.system(size: 10))
                     .foregroundStyle(.white.opacity(0.45))
             }

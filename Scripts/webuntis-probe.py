@@ -101,7 +101,7 @@ class Probe:
         headers = {
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "User-Agent": "SCHULWERK-probe/1.0 (macOS)",
+            "User-Agent": "SCHULWERK-probe/1.1.0 (macOS)",
         }
         cookie = self.cookie_header() if with_session else ""
         if cookie:

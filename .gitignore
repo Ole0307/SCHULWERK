@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Xcode build output and user state
+build/
+DerivedData/
+*.xcresult
+*.xcresult/
+xcuserdata/
+*.xcuserstate
+*.dSYM/
+
+# Distribution artifacts (kept locally, not in Git)
+dist/
+*.dmg
+*.sha256
+
+# Swift Package Manager
+.build/
+.swiftpm/

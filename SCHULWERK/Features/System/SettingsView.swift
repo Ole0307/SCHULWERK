@@ -58,10 +58,12 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
 extension SettingsSection {
     /// Erlaubt automatisierte Screenshots eines bestimmten Bereichs.
     static var initial: SettingsSection {
+#if DEBUG
         if let raw = ProcessInfo.processInfo.environment["SCHULWERK_SETTINGS_SECTION"],
            let section = SettingsSection(rawValue: raw) {
             return section
         }
+#endif
         return .appearance
     }
 }
@@ -184,7 +186,7 @@ struct SettingsView: View {
             }
             Spacer()
             VStack(alignment: .leading, spacing: 3) {
-                Text("SCHULWERK 1.0")
+                Text("SCHULWERK 1.1.0")
                     .font(SWFont.tiny)
                     .foregroundStyle(.tertiary)
                 Text("Lokal · Offline · Privat")

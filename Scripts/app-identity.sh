@@ -91,7 +91,13 @@ if [ "$REPAIR" = "1" ]; then
 
   "$LSREGISTER" -f "$APP"
   touch "$APP"
-  sleep 1
+  # Launch Services aktualisiert die Auflösung nicht immer synchron.
+  # Kurz nachfassen, damit ein frischer Release-Build nicht fälschlich
+  # "nil" meldet und die Registrierung als fehlgeschlagen gilt.
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    if [ "$(resolved_app)" = "$APP" ]; then break; fi
+    sleep 0.5
+  done
 fi
 
 RESOLVED="$(resolved_app)"

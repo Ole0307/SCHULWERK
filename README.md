@@ -248,12 +248,22 @@ WebUntis-Schnittstellen, Mapping, Konfliktregeln und Grenzen: [`docs/WEBUNTIS.md
 
 ### Release bauen
 
+Aktuelle Version: **1.1.0 (Build 2)**.
+
 ```bash
 ./Scripts/build-app.sh
 open dist/SCHULWERK.app
 ```
 
-Das Skript baut `Release`, kopiert die App nach `dist/SCHULWERK.app` und signiert ad-hoc. Für eine Weitergabe außerhalb des eigenen Macs ist eine Developer-ID-Signierung und Notarisierung nötig (siehe offene Punkte).
+Das Skript baut `Release`, kopiert die App nach `dist/SCHULWERK.app` und signiert ad-hoc.
+
+### DMG bauen
+
+```bash
+./Scripts/create-dmg.sh
+```
+
+Das Skript verwendet die Release-App aus `dist/SCHULWERK.app`, prüft Version, Bundle-ID, Signatur und Release-Hooks und erstellt `dist/SCHULWERK-1.1.0.dmg` samt SHA-256-Datei. Es überschreibt niemals die alte `SCHULWERK-1.0.1.dmg`. Die DMG ist ad-hoc signiert und **nicht notarisiert**; auf anderen Macs kann Gatekeeper eine Sicherheitswarnung anzeigen. Die App muss dort bewusst über „Öffnen“ bzw. Systemeinstellungen → Datenschutz & Sicherheit freigegeben werden. Eine Developer-ID-Signierung und Notarisierung sind für dieses Projekt nicht eingerichtet und werden nicht vorausgesetzt.
 
 ---
 

@@ -100,7 +100,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppRuntime.shared.startBackgroundServices()
+#if DEBUG
         AppTestHooks.runIfRequested()
+#endif
         GlobalHotKeyCenter.shared.install {
             NSApp.activate(ignoringOtherApps: true)
             if let openQuickEntry = WindowBridge.shared.openQuickEntry {
@@ -109,6 +111,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 WindowBridge.shared.openMainWindow?()
             }
         }
+#if DEBUG
         // Reproduzierbarer Test der Benachrichtigungsidentität:
         // open dist/SCHULWERK.app --args --test-notification
         if ProcessInfo.processInfo.arguments.contains("--test-notification") {
@@ -117,6 +120,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 await NotificationCenterService.shared.sendTestNotification()
             }
         }
+#endif
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -223,7 +227,7 @@ final class GlobalHotKeyCenter {
             pointer,
             &handlerRef
         )
-        var hotKeyID = EventHotKeyID(signature: OSType(0x53434C57), id: 1)
+        let hotKeyID = EventHotKeyID(signature: OSType(0x53434C57), id: 1)
         RegisterEventHotKey(
             UInt32(kVK_ANSI_N),
             UInt32(cmdKey | optionKey),

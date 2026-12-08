@@ -20,7 +20,7 @@ enum NotesMarkdownBlock {
 enum NotesMarkdownParser {
     static func parse(_ text: String) -> [NotesMarkdownBlock] {
         let normalized = text.replacingOccurrences(of: "\r\n", with: "\n")
-        var lines = normalized.components(separatedBy: "\n")
+        let lines = normalized.components(separatedBy: "\n")
         var blocks: [NotesMarkdownBlock] = []
         var paragraph: [String] = []
         var index = 0

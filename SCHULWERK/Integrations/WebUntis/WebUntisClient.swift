@@ -197,7 +197,7 @@ final class WebUntisClient: WebUntisAPI {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("SCHULWERK/1.0 (macOS)", forHTTPHeaderField: "User-Agent")
+        request.setValue("SCHULWERK/1.1.0 (macOS)", forHTTPHeaderField: "User-Agent")
 
         if requiresSession, let sessionID, !sessionID.isEmpty {
             let encodedSchool = Data(credentials.school.utf8).base64EncodedString()
@@ -372,7 +372,7 @@ enum WebUntisDiscovery {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("SCHULWERK/1.0 (macOS)", forHTTPHeaderField: "User-Agent")
+        request.setValue("SCHULWERK/1.1.0 (macOS)", forHTTPHeaderField: "User-Agent")
         let payload: [String: Any] = [
             "id": "SCHULWERK",
             "jsonrpc": "2.0",

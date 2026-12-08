@@ -17,7 +17,11 @@ private enum SCHHomeworkFilter: String, CaseIterable, Identifiable {
 
     /// Erlaubt der visuellen Prüfung, direkt den Abgegeben-Filter zu öffnen.
     static var initialFilter: SCHHomeworkFilter {
+#if DEBUG
         ProcessInfo.processInfo.arguments.contains("--test-homework-done") ? .done : .open
+#else
+        .open
+#endif
     }
 }
 
