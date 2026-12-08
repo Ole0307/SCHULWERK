@@ -29,8 +29,12 @@ enum FlashcardEngine {
         return card
     }
 
+    static func dueCards(_ cards: [Flashcard], on date: Date = Date()) -> [Flashcard] {
+        cards.filter { $0.dueDate <= date || $0.isNew }
+    }
+
     static func dueCount(_ cards: [Flashcard], on date: Date = Date()) -> Int {
-        cards.filter { $0.dueDate <= date || $0.isNew }.count
+        dueCards(cards, on: date).count
     }
 
     static func averageEase(_ cards: [Flashcard]) -> Double {

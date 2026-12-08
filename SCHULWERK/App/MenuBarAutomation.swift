@@ -153,6 +153,9 @@ enum AppTestHooks {
             if args.contains("--test-background-popup") {
                 await runBackgroundPopup()
             }
+            if args.contains("--test-homework") {
+                await runHomework(args)
+            }
             if args.contains("--test-settings") {
                 await wait(2)
                 NSApp.activate(ignoringOtherApps: true)
@@ -246,6 +249,51 @@ enum AppTestHooks {
         NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.didWakeNotification, object: nil)
         await wait(1)
         MenuBarAutomation.log("SWSW wake delivered")
+    }
+
+    /// Öffnet die echte Hausaufgabenansicht mit einem reproduzierbaren
+    /// Datensatz. Nur für die visuelle Prüfung in einem temporären Datenordner.
+    private static func runHomework(_ args: [String]) async {
+        // Niemals Testdaten in den echten Anwendungsordner schreiben.
+        guard ProcessInfo.processInfo.environment["SCHULWERK_DATA_DIR"] != nil else {
+            MenuBarAutomation.log("SWSW homework blocked: SCHULWERK_DATA_DIR missing")
+            return
+        }
+        guard let store = AppRuntime.shared.store, let app = AppRuntime.shared.appState else {
+            MenuBarAutomation.log("SWSW homework runtime missing")
+            return
+        }
+        await wait(3)
+        let subjectID = store.sortedSubjects.first?.id
+        var task = Assignment(
+            title: "Binomialverteilung – Seite 42",
+            details: "Aufgaben 3 bis 7 bearbeiten und den Rechenweg dokumentieren.",
+            kind: .homework,
+            subjectID: subjectID,
+            dueDate: DateKit.adding(days: 2, to: DateKit.startOfDay(Date())),
+            priority: .high
+        )
+        task.submissionNote = "Auf Papier abgegeben"
+        if args.contains("--test-homework-submitted")
+            || args.contains("--test-homework-editor")
+            || args.contains("--test-homework-unsubmit") {
+            task = HomeworkWorkflow.submitted(task)
+        }
+        if args.contains("--test-homework-unsubmit") {
+            task = HomeworkWorkflow.reopened(task)
+        }
+        store.upsert(task, in: \.assignments)
+        store.saveImmediately()
+        app.section = .homework
+        WindowBridge.shared.openMainWindow?()
+        await wait(1.2)
+        NSApp.activate(ignoringOtherApps: true)
+        if args.contains("--test-homework-editor") {
+            app.selectedTaskID = task.id
+        }
+        MenuBarAutomation.log(
+            "SWSW homework title=\(task.title) status=\(task.status.rawValue) completed=\(task.completedAt != nil) editor=\(args.contains("--test-homework-editor"))"
+        )
     }
 
     private static func runBackgroundPopup() async {

@@ -159,6 +159,18 @@ extension SchoolStore {
 
     var todayLessons: [Lesson] { lessons(on: Date()) }
 
+    /// Fortschritt des Schultags aus dem effektiven Tagesplan. WebUntis-
+    /// Änderungen und Ausfälle sind bereits in `lessons(on:)` enthalten;
+    /// Feiertage und Ferien führen bewusst zu einem Ruhezustand.
+    func schoolDayProgress(at now: Date = Date()) -> SchoolDayProgress {
+        SchoolDayProgress.make(
+            lessons: lessons(on: now),
+            on: now,
+            calendar: DateKit.calendar,
+            holidayName: holidayName(on: now)
+        )
+    }
+
     func nextLesson(after date: Date = Date()) -> (lesson: Lesson, date: Date)? {
         let nowMinutes = DateKit.minutesOfDay(date)
         for lesson in lessons(on: date) where lesson.startMinutes > nowMinutes && lesson.kind != .cancelled {

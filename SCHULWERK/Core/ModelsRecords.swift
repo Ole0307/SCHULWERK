@@ -424,7 +424,7 @@ struct FlashcardDeck: Codable, Hashable, Identifiable {
     var createdAt: Date = Date()
     var cards: [Flashcard] = []
 
-    var dueCards: [Flashcard] { cards.filter { $0.dueDate <= Date() } }
+    var dueCards: [Flashcard] { FlashcardEngine.dueCards(cards) }
     var progress: Double {
         guard !cards.isEmpty else { return 0 }
         return cards.reduce(0) { $0 + $1.mastery } / Double(cards.count)

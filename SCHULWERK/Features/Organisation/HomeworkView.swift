@@ -14,16 +14,20 @@ private enum SCHHomeworkFilter: String, CaseIterable, Identifiable {
         case .done: return "Erledigt"
         }
     }
+
+    /// Erlaubt der visuellen Prüfung, direkt den Abgegeben-Filter zu öffnen.
+    static var initialFilter: SCHHomeworkFilter {
+        ProcessInfo.processInfo.arguments.contains("--test-homework-done") ? .done : .open
+    }
 }
 
 struct HomeworkView: View {
     @Environment(SchoolStore.self) private var store
     @Environment(AppState.self) private var app
 
-    @State private var filter: SCHHomeworkFilter = .open
+    @State private var filter: SCHHomeworkFilter = SCHHomeworkFilter.initialFilter
     @State private var search = ""
-    @State private var editorTarget: Assignment?
-    @State private var showEditor = false
+    @State private var editorContext: HomeworkEditorContext?
     @State private var pendingDelete: Assignment?
 
     private var homework: [Assignment] {
@@ -74,8 +78,9 @@ struct HomeworkView: View {
                 grid
             }
         }
-        .sheet(isPresented: $showEditor) {
-            SCHHomeworkEditor(assignment: editorTarget)
+        .sheet(item: $editorContext) { context in
+            SCHHomeworkEditor(assignment: context.assignment)
+                .id(context.id)
         }
         .confirmationDialog(
             "Hausaufgabe löschen?",
@@ -100,8 +105,7 @@ struct HomeworkView: View {
         guard let id = app.selectedTaskID,
               let task = store.data.assignments.first(where: { $0.id == id }),
               task.isHomework else { return }
-        editorTarget = task
-        showEditor = true
+        editorContext = HomeworkEditorContext(assignment: task)
         app.selectedTaskID = nil
     }
 
@@ -226,6 +230,7 @@ struct HomeworkView: View {
                     subject: store.subject(task.subjectID),
                     onEdit: { edit(task) },
                     onMarkSubmitted: { markSubmitted(task) },
+                    onUnsubmit: { unsubmit(task) },
                     onDuplicate: { duplicate(task) },
                     onDelete: { pendingDelete = task }
                 )
@@ -250,24 +255,33 @@ struct HomeworkView: View {
     }
 
     private func openNew() {
-        editorTarget = nil
-        showEditor = true
+        editorContext = HomeworkEditorContext(assignment: nil)
     }
 
     private func edit(_ task: Assignment) {
-        editorTarget = task
-        showEditor = true
+        // Neue Identität pro Öffnen: Der Editor startet immer mit den
+        // aktuellen Werten und nie mit einem alten @State-Snapshot.
+        editorContext = HomeworkEditorContext(assignment: task)
     }
 
     private func markSubmitted(_ task: Assignment) {
-        var updated = task
-        updated.status = .done
-        updated.completedAt = Date()
+        let updated = HomeworkWorkflow.submitted(task)
         store.upsert(updated, in: \.assignments)
         store.log("Hausaufgabe „\(updated.title)“ abgegeben", symbol: "tray.and.arrow.up.fill")
         NotificationCenterService.shared.reschedule(store: store)
         DockBadge.update(store: store)
+        store.saveImmediately()
         app.showToast("Als abgegeben markiert", symbol: "tray.and.arrow.up.fill")
+    }
+
+    private func unsubmit(_ task: Assignment) {
+        let updated = HomeworkWorkflow.reopened(task)
+        store.upsert(updated, in: \.assignments)
+        store.log("Abgabe für „\(updated.title)“ zurückgenommen", symbol: "arrow.uturn.backward")
+        NotificationCenterService.shared.reschedule(store: store)
+        DockBadge.update(store: store)
+        store.saveImmediately()
+        app.showToast("Abgabe zurückgenommen", symbol: "arrow.uturn.backward")
     }
 
     private func duplicate(_ task: Assignment) {
@@ -294,11 +308,17 @@ struct HomeworkView: View {
 
 // MARK: - Karte
 
+private struct HomeworkEditorContext: Identifiable {
+    let id = UUID()
+    let assignment: Assignment?
+}
+
 private struct SCHHomeworkCard: View {
     let task: Assignment
     let subject: Subject?
     let onEdit: () -> Void
     let onMarkSubmitted: () -> Void
+    let onUnsubmit: () -> Void
     let onDuplicate: () -> Void
     let onDelete: () -> Void
 
@@ -335,7 +355,9 @@ private struct SCHHomeworkCard: View {
 
                 Menu {
                     Button("Bearbeiten", action: onEdit)
-                    if !isDone {
+                    if isDone {
+                        Button("Abgabe zurücknehmen", action: onUnsubmit)
+                    } else {
                         Button("Als abgegeben markieren", action: onMarkSubmitted)
                     }
                     Button("Duplizieren", action: onDuplicate)
@@ -423,13 +445,12 @@ private struct SCHHomeworkCard: View {
             Divider().opacity(0.5).padding(.vertical, 2)
 
             HStack(spacing: SWSpacing.xs) {
-                if !isDone {
+                if isDone {
+                    Button("Abgabe zurücknehmen", action: onUnsubmit)
+                        .buttonStyle(SWSecondaryButtonStyle())
+                } else {
                     Button("Abgeben", action: onMarkSubmitted)
                         .buttonStyle(SWPrimaryButtonStyle(tint: tint))
-                } else {
-                    Text("Erledigt")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(.green)
                 }
                 Spacer()
                 Button("Bearbeiten", action: onEdit)
@@ -457,7 +478,9 @@ private struct SCHHomeworkCard: View {
         .onTapGesture(count: 2) { onEdit() }
         .contextMenu {
             Button("Bearbeiten", action: onEdit)
-            if !isDone {
+            if isDone {
+                Button("Abgabe zurücknehmen", action: onUnsubmit)
+            } else {
                 Button("Als abgegeben markieren", action: onMarkSubmitted)
             }
             Button("Duplizieren", action: onDuplicate)
@@ -567,22 +590,14 @@ private struct SCHHomeworkEditor: View {
                                 .background(Color.swSurfaceAlt, in: RoundedRectangle(cornerRadius: SWRadius.xs, style: .continuous))
                                 .overlay(RoundedRectangle(cornerRadius: SWRadius.xs, style: .continuous).strokeBorder(Color.swStroke))
 
-                            TextEditor(text: $details)
+                            TextField("Aufgabenbeschreibung, Seiten, Nummern …", text: $details, axis: .vertical)
+                                .textFieldStyle(.plain)
                                 .font(SWFont.body)
-                                .frame(height: 80)
-                                .scrollContentBackground(.hidden)
+                                .lineLimit(3...5)
                                 .padding(6)
+                                .frame(maxWidth: .infinity, minHeight: 80, alignment: .topLeading)
                                 .background(Color.swSurfaceAlt, in: RoundedRectangle(cornerRadius: SWRadius.xs, style: .continuous))
-                                .overlay(alignment: .topLeading) {
-                                    if details.isEmpty {
-                                        Text("Aufgabenbeschreibung, Seiten, Nummern …")
-                                            .font(SWFont.secondary)
-                                            .foregroundStyle(.tertiary)
-                                            .padding(.horizontal, 11)
-                                            .padding(.vertical, 12)
-                                            .allowsHitTesting(false)
-                                    }
-                                }
+                                .overlay(RoundedRectangle(cornerRadius: SWRadius.xs, style: .continuous).strokeBorder(Color.swStroke))
 
                             HStack(spacing: SWSpacing.sm) {
                                 Text("Fach")
@@ -645,6 +660,9 @@ private struct SCHHomeworkEditor: View {
                                 }
                                 .labelsHidden()
                                 .frame(width: 180, alignment: .leading)
+                                Text(status == .done ? "gilt als abgegeben" : "noch nicht abgegeben")
+                                    .font(SWFont.tiny)
+                                    .foregroundStyle(status == .done ? .green : .secondary)
                                 Spacer()
                                 if status == .done, let completed = original?.completedAt {
                                     Text("abgegeben am " + DateKit.format(completed, choice: .ddMMyyyy))
@@ -660,11 +678,12 @@ private struct SCHHomeworkEditor: View {
                             Text("Notiere, wie die Hausaufgabe erledigt wurde – z. B. abgegeben, digital hochgeladen oder besprochen.")
                                 .font(SWFont.caption)
                                 .foregroundStyle(.secondary)
-                            TextEditor(text: $submissionNote)
+                            TextField("z. B. abgegeben, hochgeladen oder besprochen", text: $submissionNote, axis: .vertical)
+                                .textFieldStyle(.plain)
                                 .font(SWFont.body)
-                                .frame(height: 64)
-                                .scrollContentBackground(.hidden)
+                                .lineLimit(2...4)
                                 .padding(6)
+                                .frame(maxWidth: .infinity, minHeight: 64, alignment: .topLeading)
                                 .background(Color.swSurfaceAlt, in: RoundedRectangle(cornerRadius: SWRadius.xs, style: .continuous))
                                 .overlay(
                                     RoundedRectangle(cornerRadius: SWRadius.xs, style: .continuous)

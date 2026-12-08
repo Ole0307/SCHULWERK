@@ -782,7 +782,7 @@ struct MenuBarView: View {
         let status = MenuBarTimeline.build(store: store, now: now)
         let context = LessonContext.current(store: store, now: now)
         return VStack(alignment: .leading, spacing: SWSpacing.sm) {
-            header
+            header(now: now)
             phaseCard(status.phase, now: now)
 
             if status.hasChanges {
@@ -801,8 +801,9 @@ struct MenuBarView: View {
 
     // MARK: - Kopf
 
-    private var header: some View {
-        HStack(spacing: SWSpacing.xs) {
+    private func header(now: Date) -> some View {
+        let progress = store.schoolDayProgress(at: now)
+        return HStack(spacing: SWSpacing.xs) {
             VStack(alignment: .leading, spacing: 1) {
                 Text("SCHULWERK")
                     .font(.system(size: 10, weight: .bold))
@@ -810,14 +811,40 @@ struct MenuBarView: View {
                     .foregroundStyle(.secondary)
                 Text(store.data.student.displayName)
                     .font(SWFont.bodyStrong)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
             }
             Spacer(minLength: SWSpacing.xs)
             if store.effectiveAppBehavior.showSyncStatus {
                 MenuBarSyncIndicator()
             }
-            SWRing(progress: store.trainingProgress, tint: store.accentColor, lineWidth: 4)
-                .frame(width: 28, height: 28)
+            Text(progress.timeRangeText)
+                .font(.system(size: 9, weight: .medium, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .layoutPriority(1)
+                .help(progress.label(at: now))
+                .accessibilityLabel(progress.label(at: now))
+            schoolDayProgressRing(progress: progress, now: now)
         }
+    }
+
+    /// Der Ring zeigt den Fortschritt des Schultags vom Beginn der ersten bis
+    /// zum Ende der letzten Stunde. Der Ausbildungsfortschritt bleibt separat
+    /// im Dashboard und in der Seitenleiste sichtbar.
+    private func schoolDayProgressRing(progress: SchoolDayProgress, now: Date) -> some View {
+        let tint = progress.hasLessons ? store.accentColor : Color.secondary
+        return ZStack {
+            SWRing(progress: progress.fraction(at: now), tint: tint, lineWidth: 4)
+            Text(progress.shortText(at: now))
+                .font(.system(size: 7, weight: .bold, design: .rounded))
+                .foregroundStyle(.secondary)
+        }
+        .frame(width: 28, height: 28)
+        .help(progress.label(at: now))
+        .accessibilityLabel(progress.label(at: now))
     }
 
     // MARK: - Aktueller Zustand

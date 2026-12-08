@@ -4,12 +4,14 @@ import Foundation
 /// von SwiftUI, damit die Zeitlogik vollständig testbar bleibt.
 struct MenuBarLesson: Identifiable, Equatable {
     var id: UUID
+    var subjectID: UUID?
     var subject: String
     var room: String
     var teacher: String
     var start: Date
     var end: Date
     var isCancelled: Bool
+    var kind: LessonKind
 
     var startMinutes: Int { DateKit.minutesOfDay(start) }
     var endMinutes: Int { DateKit.minutesOfDay(end) }
@@ -17,12 +19,14 @@ struct MenuBarLesson: Identifiable, Equatable {
 
     init(lesson: Lesson, date: Date, subject: String, teacher: String) {
         id = lesson.id
+        subjectID = lesson.subjectID
         self.subject = subject
         room = lesson.room
         self.teacher = teacher
         start = DateKit.date(on: date, minutes: lesson.startMinutes)
         end = DateKit.date(on: date, minutes: lesson.endMinutes)
         isCancelled = lesson.kind == .cancelled
+        kind = lesson.kind
     }
 }
 
@@ -56,6 +60,8 @@ struct MenuBarStatus: Equatable {
     var isSchoolDay: Bool
     var todayLessonCount: Int
     var changes: [WebUntisChange]
+    /// Unveränderter Tagesplan, aus dem die Phase berechnet wurde.
+    var todayLessons: [MenuBarLesson] = []
 
     var hasChanges: Bool { !changes.isEmpty }
 }
@@ -89,7 +95,8 @@ enum MenuBarTimeline {
                 phase: .inLesson(current: active, next: upcoming),
                 isSchoolDay: isSchoolDay,
                 todayLessonCount: today.filter { !$0.isCancelled }.count,
-                changes: changes
+                changes: changes,
+                todayLessons: today
             )
         }
 
@@ -99,14 +106,16 @@ enum MenuBarTimeline {
                     phase: .breakUntil(upcoming.start, next: upcoming),
                     isSchoolDay: isSchoolDay,
                     todayLessonCount: today.filter { !$0.isCancelled }.count,
-                    changes: changes
+                    changes: changes,
+                    todayLessons: today
                 )
             }
             return MenuBarStatus(
                 phase: .beforeSchool(next: upcoming),
                 isSchoolDay: isSchoolDay,
                 todayLessonCount: today.filter { !$0.isCancelled }.count,
-                changes: changes
+                changes: changes,
+                todayLessons: today
             )
         }
 
@@ -115,7 +124,8 @@ enum MenuBarTimeline {
                 phase: .noSchool(nextDay: next?.0, nextLesson: next?.1),
                 isSchoolDay: false,
                 todayLessonCount: 0,
-                changes: changes
+                changes: changes,
+                todayLessons: today
             )
         }
         if earlierEnded {
@@ -123,27 +133,21 @@ enum MenuBarTimeline {
                 phase: .finished(nextDay: next?.0, nextLesson: next?.1),
                 isSchoolDay: true,
                 todayLessonCount: today.filter { !$0.isCancelled }.count,
-                changes: changes
+                changes: changes,
+                todayLessons: today
             )
         }
         return MenuBarStatus(
             phase: .noLessonsToday(nextDay: next?.0, nextLesson: next?.1),
             isSchoolDay: true,
             todayLessonCount: 0,
-            changes: changes
+            changes: changes,
+            todayLessons: today
         )
     }
 
     static func build(store: SchoolStore, now: Date = Date()) -> MenuBarStatus {
-        let todayLessons = store.lessons(on: now)
-        let today = todayLessons.map {
-            MenuBarLesson(
-                lesson: $0,
-                date: now,
-                subject: store.subjectName($0.subjectID),
-                teacher: store.teacherName($0.teacherID)
-            )
-        }
+        let today = lessons(store: store, on: now)
         let nextInstruction = store.nextInstructionDay(after: now)
         let nextDay = nextInstruction.map { day in
             (
@@ -165,5 +169,18 @@ enum MenuBarTimeline {
             changes: store.webUntisChanges(on: now),
             isSchoolDay: store.isSchoolDay(now)
         )
+    }
+
+    /// Tagesplan in der Darstellung der Menüleiste. Wird auch vom Dashboard
+    /// verwendet, damit beide Oberflächen dieselben effektiven Einträge sehen.
+    static func lessons(store: SchoolStore, on date: Date) -> [MenuBarLesson] {
+        store.lessons(on: date).map {
+            MenuBarLesson(
+                lesson: $0,
+                date: date,
+                subject: store.subjectName($0.subjectID),
+                teacher: store.teacherName($0.teacherID)
+            )
+        }
     }
 }

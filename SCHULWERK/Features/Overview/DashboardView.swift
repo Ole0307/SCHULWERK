@@ -76,6 +76,8 @@ struct DashboardView: View {
                 .accessibilityLabel("Dashboard-Widgets anpassen")
             }
 
+            DashboardSchoolDayCard()
+
             if let overview = SmartOverview.build(store: store) {
                 overviewCard(overview)
             }
